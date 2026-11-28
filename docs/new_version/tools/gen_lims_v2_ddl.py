@@ -9,11 +9,31 @@ Naming convention follows the WCS database on 10.10.60.44 (BS-Platform):
                                              CK_<table>_<column>, UX_<table>_<purpose>, IX_<table>_<purpose>
   - descriptions:                            MS_Description extended properties on tables and columns
 
-Usage:  python gen_lims_v2_ddl.py <sec_schema.sql> <out.sql> <out_dictionary.md>
+Usage:  python gen_lims_v2_ddl.py <sec_schema.sql> <out.sql> <out_dictionary.md> [--with O1,O2,...]
+
+By default only the CORE modules are generated (tables that the first release really uses).
+Optional modules (see LIMS_V2_Implementation_Plan.md §4) are added with --with:
+  O1 Special Test · O2 NC · O3 IQC · O4 Reserve sample inventory · O5 Integrations LabX + OCR
 """
 import sys, re
 
-SEC_SQL, OUT_SQL, OUT_MD = sys.argv[1], sys.argv[2], sys.argv[3]
+OPTIONAL_MODULES = {'O1': 'Special Test', 'O2': 'NC', 'O3': 'IQC', 'O4': 'Reserve sample inventory',
+                    'O5': 'Integrations LabX + OCR'}
+
+args = sys.argv[1:]
+MODS = set()
+if '--with' in args:
+    i = args.index('--with')
+    MODS = {m.strip().upper() for m in args[i + 1].split(',') if m.strip()}
+    del args[i:i + 2]
+unknown = MODS - OPTIONAL_MODULES.keys()
+if len(args) != 3 or unknown:
+    sys.exit(__doc__ + (f"\nUnknown module(s): {', '.join(sorted(unknown))}" if unknown else ''))
+SEC_SQL, OUT_SQL, OUT_MD = args
+
+def opt(mod, *vals):
+    """Values (check-constraint words, columns) that exist only when optional module `mod` is generated."""
+    return vals if mod in MODS else ()
 
 AUDIT = 'audit'        # create_by, create_date, update_by, update_date, rowversion
 CREATE_ONLY = 'create' # create_by, create_date (append-only tables)
@@ -30,7 +50,7 @@ def IN(*vals):
     return 'IN (' + ', '.join("'" + v + "'" for v in vals) + ')'
 
 # pk = ('seq', col, type) -> sequence; ('identity', col, type); ('natural', [cols])
-STAGE = IN('RM', 'PM', 'JP', 'BULK', 'FG', 'ST', 'SWAB', 'WW')
+STAGE = IN('RM', 'PM', 'JP', 'BULK', 'FG', *opt('O1', 'ST'), 'SWAB', 'WW')
 TABLES = [
 # ============================================================ MASTER (mst)
 T('mst', 'uom', 'Unit of measure (replaces t_lims_uom, t_st_uom, t_sw_uom, t_nc_uom, t_wms_item_uom)',
@@ -172,7 +192,7 @@ T('lab', 'frequency_counter', 'First lot / lot count per scope and period - O(1)
 T('lab', 'spec', 'Specification version: item x method x stage (x partner) with limits. Immutable: change = new version',
   ('identity', 'spec_id', 'int'), [
     C('item_id', 'int', False, fk='mst.t_mst_item'), C('test_method_id', 'int', False, fk='lab.t_lab_test_method'),
-    C('stage_code', 'varchar(10)', False, check=IN('RM', 'PM', 'JP', 'BULK', 'FG', 'PC_BULK', 'PC_FG', 'ST', 'SWAB', 'WW', 'COA')),
+    C('stage_code', 'varchar(10)', False, check=IN('RM', 'PM', 'JP', 'BULK', 'FG', 'PC_BULK', 'PC_FG', *opt('O1', 'ST'), 'SWAB', 'WW', 'COA')),
     C('partner_id', 'int', fk='mst.t_mst_partner'),
     C('version_no', 'smallint', False, '((1))'),
     C('prefix_limit', 'varchar(20)', desc='combobox PREFIX_LIMIT: NONE, <=, >=, BETWEEN, ND ...'),
@@ -216,7 +236,7 @@ T('lab', 'receipt', 'Received lot / sampling event, all stages (t_lims_inbound_r
     C('parent_receipt_id', 'bigint', fk=('lab.t_lab_receipt', 'parent'), desc='FG -> bulk lot'),
     C('refer_receipt_id', 'bigint', fk=('lab.t_lab_receipt', 'refer'), desc='JP external refer lot (BR-04)'),
     C('sampling_plan_item_id', 'bigint', fk='lab.t_lab_sampling_plan_item'),
-    C('special_request_item_id', 'bigint'),
+    *opt('O1', C('special_request_item_id', 'bigint')),
     C('inbound_order_number', 'nvarchar(50)'),
     C('lot_number', 'nvarchar(50)', False), C('external_lot', 'nvarchar(50)'),
     C('qty_received', 'decimal(18,4)'), C('uom_id', 'smallint', fk='mst.t_mst_uom'),
@@ -292,7 +312,7 @@ T('lab', 'test_run', 'Worksheet attempt of a test (repeat / recheck round)',
     C('run_no', 'tinyint', False, '((1))'), C('is_repeat', 'bit', False, '((0))'),
     C('equipment_id', 'int', fk='mst.t_mst_equipment'),
     C('test_by', 'nvarchar(40)'), C('test_date', 'datetime'),
-    C('run_source', 'varchar(10)', False, "('MANUAL')", check=IN('MANUAL', 'INSTRUMENT', 'OCR', 'IMPORT')),
+    C('run_source', 'varchar(10)', False, "('MANUAL')", check=IN('MANUAL', *opt('O5', 'INSTRUMENT', 'OCR'), 'IMPORT')),
     C('run_status', 'varchar(10)', False, "('PENDING')", check=IN('PENDING', 'SUBMIT', 'RECHECK', 'COMPLETED')),
     C('remark', 'nvarchar(500)'), C('legacy_id', 'uniqueidentifier'), C('legacy_table', 'varchar(60)')],
   ux=[('test_run', ['test_id', 'run_no'], None)]),
@@ -533,9 +553,32 @@ T('rpt', 'daily_lab_summary', 'Pre-aggregated daily facts for dashboards (refres
   audit=None, compress=True),
 ]
 
-# ------------------------------------------------------------------ helpers
+# ------------------------------------------------------------------ module selection
+# Tables owned by an optional module; every other table is CORE and always generated.
+TABLE_MODULE = {
+    'lab.t_lab_special_request': 'O1', 'lab.t_lab_special_request_item': 'O1',
+    'wf.t_wf_step_condition': 'O2', 'wf.t_wf_approval_task': 'O2',       # only NC routes to named approvers
+    'nc.t_nc_document': 'O2', 'nc.t_nc_document_item': 'O2', 'nc.t_nc_item_disposition': 'O2',
+    'nc.t_nc_email_template': 'O2',
+    'iqc.t_iqc_check_run': 'O3', 'iqc.t_iqc_check_measurement': 'O3', 'iqc.t_iqc_acceptance_standard': 'O3',
+    'inv.t_inv_reserve_sample': 'O4', 'inv.t_inv_request': 'O4', 'inv.t_inv_request_item': 'O4',
+    'inv.t_inv_transaction': 'O4',
+    'intg.t_intg_instrument_reading': 'O5', 'intg.t_intg_ocr_result': 'O5', 'intg.t_intg_ocr_result_item': 'O5',
+}
 def full(t): return f"{t['schema']}.{t['name']}"
+_names = {full(t) for t in TABLES}
+assert TABLE_MODULE.keys() <= _names, f"TABLE_MODULE lists unknown tables: {TABLE_MODULE.keys() - _names}"
+TABLES = [t for t in TABLES if TABLE_MODULE.get(full(t), 'CORE') in MODS | {'CORE'}]
+
+# ------------------------------------------------------------------ helpers
 BY = {full(t): t for t in TABLES}
+for t in TABLES:                       # a generated table must never reference a table that was left out
+    for c in t['cols']:
+        ref = c['fk'] if isinstance(c['fk'], str) else (c['fk'][0] if c['fk'] else None)
+        if ref and ref not in BY:
+            sys.exit(f"{full(t)}.{c['name']} references {ref} ({TABLE_MODULE.get(ref, 'CORE')}), which is not generated - "
+                     f"add --with {TABLE_MODULE.get(ref, '?')}")
+MODULE_TEXT = 'CORE' + ''.join(f' + {m} {OPTIONAL_MODULES[m]}' for m in sorted(MODS))
 
 def audit_cols(kind):
     if kind == AUDIT:
@@ -572,6 +615,7 @@ w("""/* ========================================================================
    LIMS V2 - database create script (generated by doc/new_version/tools/gen_lims_v2_ddl.py)
    -------------------------------------------------------------------------------------
    Target   : a NEW, EMPTY database. DO NOT run against LIMS_NK, LIMS_NK_Security or WCS.
+   Modules  : @@MODULES@@ (optional modules are added later as migrations - see LIMS_V2_Implementation_Plan.md)
    Naming   : follows WCS (10.10.60.44, BS-Platform) - see LIMS_V2_Naming_Convention.md
    Security : schema [sec] is a structural copy of WCS.sec (20 tables, 3 views, 21 SPs, 2 functions,
               8 sequences) so BS-API-Secure (Authentication / TokenManagement / ApiGateway) works unchanged.
@@ -602,7 +646,7 @@ IF @lvl > 160 SET @lvl = 160;
 DECLARE @sql nvarchar(200) = N'ALTER DATABASE CURRENT SET COMPATIBILITY_LEVEL = ' + CAST(@lvl AS nvarchar(5));
 EXEC (@sql);
 GO
-""")
+""".replace('@@MODULES@@', MODULE_TEXT))
 
 # ---- sec (verbatim structure from WCS, sequences reset to 1)
 sec = open(SEC_SQL, encoding='utf-8').read()
@@ -715,7 +759,7 @@ JOIN lab.t_lab_test_measurement m   ON m.test_run_id = r.test_run_id
 JOIN lab.t_lab_test_parameter p     ON p.test_parameter_id = m.test_parameter_id
 GROUP BY r.test_run_id, t.test_id, t.sample_id, rc.lot_number, i.item_number, i.item_name, r.test_by, r.test_date, r.run_status;
 GO""")
-w(f"PRINT 'LIMS V2 database $(DatabaseName) created: sec + {len(TABLES)} LIMS tables';")
+w(f"PRINT 'LIMS V2 database $(DatabaseName) created: sec + {len(TABLES)} LIMS tables ({MODULE_TEXT})';")
 w('GO')
 
 open(OUT_SQL, 'w', encoding='utf-8').write('\n'.join(out))
@@ -723,9 +767,12 @@ open(OUT_SQL, 'w', encoding='utf-8').write('\n'.join(out))
 hdr = [f"# LIMS V2 - Data Dictionary (generated)\n",
        f"> Generated by `tools/gen_lims_v2_ddl.py` together with [LIMS_V2_Database_Create.sql](LIMS_V2_Database_Create.sql). "
        f"{len(TABLES)} LIMS tables + 20 `sec` tables reused from WCS. Naming rules: [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md).\n",
+       f"> Modules: **{MODULE_TEXT}**. Tables of optional modules not listed here are defined in the generator "
+       f"(`TABLE_MODULE`) and created later with `--with <module>` - see [LIMS_V2_Implementation_Plan.md](LIMS_V2_Implementation_Plan.md) §4.\n",
        '| Schema | Tables |\n|---|---|']
 for s in schemas:
     hdr.append(f"| `{s}` | " + ', '.join(f"`{t['name']}`" for t in TABLES if t['schema'] == s) + ' |')
 hdr.append('| `sec` | reused from WCS - see [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md) §4 |\n')
 open(OUT_MD, 'w', encoding='utf-8').write('\n'.join(hdr + md))
-print('tables', len(TABLES), 'fks', len(fk_stmts))
+print('modules', MODULE_TEXT, '| tables', len(TABLES), 'fks', len(fk_stmts),
+      'sequences', sum(1 for t in TABLES if t['pk'][0] == 'seq'))

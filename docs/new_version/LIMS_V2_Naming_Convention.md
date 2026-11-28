@@ -76,7 +76,7 @@ WCS also contains auto-generated names (`DF__banner__create_a__5F54107A`, `PK__t
 | `inv.stock_movement` | `inv.t_inv_transaction` | same name as WCS `inv` |
 | `wf.workflow_step.role_code` | `wf.t_wf_workflow_step.menu_id` → `sec.t_com_menu` | permission from sec menus |
 
-Result: **58 LIMS tables + 20 sec tables = 78 tables** (legacy LIMS_NK 506 + LIMS_NK_Security).
+Result: **58 LIMS tables + 20 sec tables = 78 tables** in the full design (legacy LIMS_NK 506 + LIMS_NK_Security); the create script builds the core part only (40 + 20 = 60), optional modules later - see [LIMS_V2_Implementation_Plan.md](LIMS_V2_Implementation_Plan.md) §4.
 
 ## 4. Security schema `sec` - reused as-is
 
@@ -150,13 +150,15 @@ Details: [LIMS_V2_BS_Platform_Alignment.md](LIMS_V2_BS_Platform_Alignment.md).
 ```
 
 ```powershell
-# 2. generate the create script + data dictionary from the table spec
+# 2. generate the create script + data dictionary from the table spec (default = CORE modules only)
 python .\tools\gen_lims_v2_ddl.py .\tools\sec_schema_from_WCS.sql .\LIMS_V2_Database_Create.sql .\LIMS_V2_Data_Dictionary.md
 ```
+
+Optional modules (O1 Special Test, O2 NC, O3 IQC, O4 Reserve sample, O5 LabX/OCR - see [LIMS_V2_Implementation_Plan.md](LIMS_V2_Implementation_Plan.md) §4) are **not** created at start. Their table design stays in the generator; generate them only when the module starts, e.g. `... --with O2`, and turn the difference into a migration.
 
 ```powershell
 # 3. create a NEW database (the script stops if the name already exists)
 sqlcmd -S <server> -E -b -i .\LIMS_V2_Database_Create.sql -v DatabaseName="LIMS2"
 ```
 
-Tested on LocalDB (SQL Server 2019): 78 tables, 32 sequences, 102 foreign keys, 21 SPs, 4 views (3 `sec` + `lab.v_lab_form_mic_tpc`), 2 functions created; 0 system-generated constraint names and 0 indexes outside the `IX_`/`UX_` pattern in LIMS schemas; no errors (only SQL Server's deferred-name-resolution notices for sec SPs that call SPs created later in the same script).
+Tested on LocalDB (SQL Server 2019), core script, 2026-11-28: 60 tables (40 LIMS + 20 `sec`), 20 sequences, 68 foreign keys, 21 SPs, 4 views (3 `sec` + `lab.v_lab_form_mic_tpc`), 2 functions created; 0 system-generated constraint names and 0 indexes outside the `IX_`/`UX_` pattern in LIMS schemas; no errors (only SQL Server's deferred-name-resolution notices for sec SPs that call SPs created later in the same script).

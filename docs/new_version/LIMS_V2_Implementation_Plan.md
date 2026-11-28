@@ -1,6 +1,6 @@
 # LIMS V2 - Implementation Plan (Database first, LocalDB)
 
-> Status: draft for review · 2026-11-28 (rev. 2: database name `LIMS2`; Special Test, NC, IQC, Reserve sample and LabX/OCR moved to optional modules)
+> Status: draft for review · 2026-11-28 (rev. 3: database name `LIMS2`; Special Test, NC, IQC, Reserve sample and LabX/OCR are optional modules and their tables are **not** created at start - the baseline contains only what the core uses)
 > Inputs: [LIMS_V2_Backend_Design.md](LIMS_V2_Backend_Design.md) · [LIMS_V2_BS_Platform_Alignment.md](LIMS_V2_BS_Platform_Alignment.md) · [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md) · [LIMS_V2_Data_Dictionary.md](LIMS_V2_Data_Dictionary.md) · [LIMS_V2_Database_Create.sql](LIMS_V2_Database_Create.sql) · [LIMS_NK_Normalization_Tuning_Analysis.md](LIMS_NK_Normalization_Tuning_Analysis.md)
 > Scope of this plan: the **database layer per module** (tables, seed, views, stored procedures, test data, DB tests). API (`bs_lims_api`) and React work are listed only as the follow-on of each phase.
 
@@ -18,8 +18,8 @@
 
 | Item | State | Impact on the plan |
 |---|---|---|
-| Create script | 78 tables (58 LIMS + 20 `sec`), 32 sequences, 65 indexes, 102 FKs; generated and tested on LocalDB | tables are ready; phases mostly add seed, views and SPs |
-| Optional-module tables | `lab.t_lab_special_request(_item)`, `nc.*`, `iqc.*`, `inv.*`, `intg.t_intg_instrument_reading`, `intg.t_intg_ocr_result(_item)` are in the create script; **no core table has an FK to them** (verified) | kept in the baseline as empty tables (no seed, views, SPs, menus) - avoids a migration when an optional module starts |
+| Create script (core) | **60 tables = 40 LIMS + 20 `sec`**, 20 sequences (12 + 8 `sec`), 68 FKs, schemas `sec, mst, lab, wf, coa, intg, rpt`; generated with the default (core) option and created on a scratch LocalDB on 2026-11-28: exit code 0, 0 system-named constraints outside `sec` | tables are ready; phases mostly add seed, views and SPs |
+| Optional-module tables | 18 tables (`lab.t_lab_special_request(_item)`, `wf.t_wf_step_condition`, `wf.t_wf_approval_task`, `nc.*`, `iqc.*`, `inv.*`, `intg.t_intg_instrument_reading`, `intg.t_intg_ocr_result(_item)`) + the column `lab.t_lab_receipt.special_request_item_id` and the CHECK words `'ST'` (stage) and `'INSTRUMENT'`/`'OCR'` (run source) stay **defined** in the generator but are **not created**; no core table references them (the generator stops if one does) | each optional module is created later with `gen_lims_v2_ddl.py --with Ox` → reviewed migration script (§4) |
 | LIMS views | only `lab.v_lab_form_mic_tpc` (example) | all queue/history/lookup views still to write |
 | LIMS stored procedures | none (only 21 `sec` SPs) | `usp_lab_queue_get`, `usp_lab_spec_crud`, roll-up SPs still to write |
 | Seed data | none | `sec` application/menus/groups/resources/combobox, workflows, frequency rules, test methods still to write |
@@ -62,7 +62,7 @@ Rules:
 - Views, SPs and functions are `CREATE OR ALTER` so they can be re-run without dropping.
 - Seeds are `MERGE` on natural keys (menu code, workflow code + step code, combobox group + value) so they are idempotent and safe to re-run.
 - Every phase adds its files here; one PR per phase (or per module inside a phase).
-- Optional modules get their own sub-folders (`seed/…_st_…`, `views/nc/…`) when they start, so the core never depends on them.
+- Only tables the core really uses are created. Optional modules get their tables (migration) and their own sub-folders (`seed/…_st_…`, `views/nc/…`) when they start, so the core never depends on them.
 - `testdata/` is never deployed beyond DEV/TEST.
 
 ---
@@ -116,7 +116,7 @@ Phases 2 and 3 can run in parallel; after phase 5, phases 6/7/8 can run in paral
 | Clean LocalDB | drop the 58 `LimsApiTests_*` databases (confirm none is still needed) |
 | `db/lims_v2/` folder | layout of §2; copy the baseline create script |
 | `Reset-LimsLocalDb.ps1` | `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b`: drop `LIMS2` if exists → run baseline with `-v DatabaseName="LIMS2"` → seed → functions → views → procedures → optional `-WithTestData` → tests. Refuses any server other than LocalDB. |
-| Structure check (`tests/00_structure.sql`) | expected counts: 78 tables, 32 sequences, 102 FKs; 0 system-named constraints outside `sec`; every LIMS table has PK; every FK column has an index; audit columns present on mutable tables |
+| Structure check (`tests/00_structure.sql`) | expected counts (core): 60 tables, 20 sequences, 68 FKs, no `nc`/`iqc`/`inv` schema; 0 system-named constraints outside `sec`; every LIMS table has PK; every FK column has an index; audit columns present on mutable tables |
 | Local connection for platform services | `.env` (not committed) for `BS-API-Secure/Authentication`, `ApiGateway`, `BS-API-Core`: `SERVERDB` and `SERVERDB_SECURITY` = `Server=(localdb)\MSSQLLocalDB;Database=LIMS2;Integrated Security=True;TrustServerCertificate=True`, `DB_SCHEMA=sec`, `DB_PROVIDER=SqlServer` |
 | `AllowedSchemas` | local `BS-API-Core/ApiCore/appsettings.Development.json` adds `mst, lab, wf, coa, rpt` |
 
@@ -161,7 +161,7 @@ DoD: all master tables editable through `BS-API-Core` `dynamic/*` against LocalD
 
 ### Phase 3 - Workflow engine (`wf`)
 
-Tables: `t_wf_workflow`, `t_wf_workflow_step`, `t_wf_transition`, `t_wf_step_condition`, `t_wf_approval_task`, `t_wf_action_log`.
+Tables: `t_wf_workflow`, `t_wf_workflow_step`, `t_wf_transition`, `t_wf_action_log`. (`t_wf_step_condition` and `t_wf_approval_task` route work to named approvers, which only NC needs - they come with O2.)
 
 | Deliverable | Detail |
 |---|---|
@@ -309,15 +309,21 @@ Prerequisite: decision #1 of the design (is `10.10.60.117` production?) answered
 
 ## 4. Optional modules (future)
 
-Not scheduled. Each one is self-contained: its tables are already in the baseline and no core table references them, so it can start whenever the business asks, as a migration on top of the frozen baseline (phase 10). Until a module is built, **the legacy LIMS screens for it stay in use** (design §14.5: legacy and V2 coexist per module).
+Not scheduled. **Their tables are not created at start.** The table design stays in the generator (`TABLE_MODULE` in [tools/gen_lims_v2_ddl.py](tools/gen_lims_v2_ddl.py)) so it is not lost, and no core table references them. When the business asks for a module:
 
-| # | Module | Tables (in baseline) | DB work when started | Depends on | Size |
+1. `python .\tools\gen_lims_v2_ddl.py .\tools\sec_schema_from_WCS.sql <out.sql> <out.md> --with Ox` (add the modules already in production too, e.g. `--with O2,O3`).
+2. Diff the output against the current create script → write the migration (`CREATE SCHEMA`, `CREATE SEQUENCE`, `CREATE TABLE`, FKs, indexes, `ALTER TABLE … ADD` for extra core columns, `DROP`/re-`ADD` of the widened CHECK constraints) on top of the frozen baseline (phase 10). Before phase 10 on LocalDB, just rebuild with the new create script.
+3. Then the module's seed, views, SPs, menus, resources and tests as listed below.
+
+Until a module is built, **the legacy LIMS screens for it stay in use** (design §14.5: legacy and V2 coexist per module).
+
+| # | Module | Tables / core changes created with the module | DB work when started | Depends on | Size |
 |---|---|---|---|---|:-:|
-| O1 | Special Test | `lab.t_lab_special_request(_item)` + `lab` core (stage `ST`) | `ST_REQUEST` workflow (REQUEST → REQUEST_SUPERVISOR → ST_RECEIVE → ST_RECEIVE_SUPERVISOR → tests with MANAGER → REPORT); MANAGER step on `TEST_ANALYSIS`; groups QC_MANAGER, ST_REQUESTER; combobox `ST_OBJECTIVE`; methods from `t_st_lab_*` / `t_st_sw_lab_*` (57 legacy tables); queues, `lab.v_lab_special_report`; `request_status` CHECK tests (L-17); ETL of `t_st_*` | 5 | M |
-| O2 | NC (non-conformance) | `nc.t_nc_document`, `_document_item`, `_item_disposition`, `_email_template` | `NC_DOCUMENT` workflow with route levels → steps + `wf.t_wf_step_condition`; approval tasks per assignee (`wf.t_wf_approval_task`); `nc.v_nc_task_mine`; email templates; group NC_APPROVER; combobox `NC_TROUBLE`; `nc` in `AllowedSchemas`; ETL of `t_nc_*` | 5 | L |
-| O3 | IQC | `iqc.t_iqc_check_run`, `_check_measurement`, `_acceptance_standard` | `IQC_CHECK` workflow (ENTRY → SUPERVISOR); acceptance standards (BOD, COD, KF, MSG, NaCl, NT, Oil, pH); queue views; group IQC; `iqc` in `AllowedSchemas`; ETL of `t_iqc_*` | 4 | M |
-| O4 | Reserve sample inventory | `inv.t_inv_reserve_sample`, `_request`, `_request_item`, `_transaction` | `INV_REQUEST` workflow; balance view `inv.v_inv_reserve_balance`; issue/disposal queues; group INV; `inv` in `AllowedSchemas`; ETL of `t_inv_*` | 5 | M |
-| O5 | Integrations: LabX + OCR | `intg.t_intg_instrument_reading`, `intg.t_intg_ocr_result(_item)` | reading statuses NEW / M / E, file-hash uniqueness, `intg.v_intg_instrument_error`; OCR admin views; schedule jobs LabxIngest, InstrumentMapping, Ocr; NaCl standard/duplicate readings to `iqc` need O3 | 5 (O3 for NaCl standard/duplicate) | M |
+| O1 | Special Test | `lab.t_lab_special_request(_item)`; core changes: column `lab.t_lab_receipt.special_request_item_id`, stage `'ST'` in `CK_t_lab_receipt_stage_code` and `CK_t_lab_spec_stage_code` | `ST_REQUEST` workflow (REQUEST → REQUEST_SUPERVISOR → ST_RECEIVE → ST_RECEIVE_SUPERVISOR → tests with MANAGER → REPORT); MANAGER step on `TEST_ANALYSIS`; groups QC_MANAGER, ST_REQUESTER; combobox `ST_OBJECTIVE`; methods from `t_st_lab_*` / `t_st_sw_lab_*` (57 legacy tables); queues, `lab.v_lab_special_report`; `request_status` CHECK tests (L-17); ETL of `t_st_*` | 5 | M |
+| O2 | NC (non-conformance) | schema `nc`: `t_nc_document`, `_document_item`, `_item_disposition`, `_email_template`; workflow routing tables `wf.t_wf_step_condition`, `wf.t_wf_approval_task` | `NC_DOCUMENT` workflow with route levels → steps + `wf.t_wf_step_condition`; approval tasks per assignee (`wf.t_wf_approval_task`); `nc.v_nc_task_mine`; email templates; group NC_APPROVER; combobox `NC_TROUBLE`; `nc` in `AllowedSchemas`; ETL of `t_nc_*` | 5 | L |
+| O3 | IQC | schema `iqc`: `t_iqc_check_run`, `_check_measurement`, `_acceptance_standard` | `IQC_CHECK` workflow (ENTRY → SUPERVISOR); acceptance standards (BOD, COD, KF, MSG, NaCl, NT, Oil, pH); queue views; group IQC; `iqc` in `AllowedSchemas`; ETL of `t_iqc_*` | 4 | M |
+| O4 | Reserve sample inventory | schema `inv`: `t_inv_reserve_sample`, `_request`, `_request_item`, `_transaction` | `INV_REQUEST` workflow; balance view `inv.v_inv_reserve_balance`; issue/disposal queues; group INV; `inv` in `AllowedSchemas`; ETL of `t_inv_*` | 5 | M |
+| O5 | Integrations: LabX + OCR | `intg.t_intg_instrument_reading`, `intg.t_intg_ocr_result(_item)`; core change: run sources `'INSTRUMENT'`, `'OCR'` in `CK_t_lab_test_run_run_source` | reading statuses NEW / M / E, file-hash uniqueness, `intg.v_intg_instrument_error`; OCR admin views; schedule jobs LabxIngest, InstrumentMapping, Ocr; NaCl standard/duplicate readings to `iqc` need O3 | 5 (O3 for NaCl standard/duplicate) | M |
 
 DoD for each optional module: same checklist as §5, plus one document of the module simulated end-to-end by SQL scripts and its legacy data reconciled.
 
@@ -345,7 +351,7 @@ DoD for each optional module: same checklist as §5, plus one document of the mo
 | D5 | Migration tool after baseline freeze: DbUp or EF Core migrations | phase 10 | DbUp (SQL-first, matches DB-first approach) |
 | D6 | During the LocalDB period, run platform services on the host (`dotnet run`) or use SQL Server in Docker? | phase 1 | host `dotnet run` (LocalDB is not reachable from containers) |
 | D7 | Temporal tables on `mst` item/profile/location | phase 2 | yes |
-| D8 | Optional modules | - | **decided: Special Test, NC, IQC, Reserve sample, LabX/OCR are optional (§4)** |
+| D8 | Optional modules | - | **decided: Special Test, NC, IQC, Reserve sample, LabX/OCR are optional (§4); their tables are not created at start - only what the core uses** |
 | D9 | Without O5, instrument results (pH, LOD/moisture, NaCl, fat, MSG, KF …) are typed in by testers in V2 - acceptable for the period between core go-live and O5? | phase 5 | confirm with the lab (affects workload and data-entry errors) |
 | D10 | Without O2, NC stays in legacy while lots are judged in V2: how does an NC document refer to a V2 lot that is `QUARANTINE N/C`? | phase 5 | confirm process (e.g. NC raised in legacy by lot number, or bring O2 forward) |
 | D11 | Without O4, reserve samples of V2 lots are kept in legacy - same lot-reference question as D10 | phase 5 | confirm process |
