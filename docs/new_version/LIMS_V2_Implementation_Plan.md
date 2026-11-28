@@ -26,7 +26,7 @@
 | Schema change mechanism | create script only works on a **new** database | fine for LocalDB (drop + recreate); a migration mechanism is needed before the first shared server (phase 10) |
 | Platform tables `rpt`, `imp`, `noti` | not in the create script | depends on decision D1 (§6) |
 | `BS-API-Core` `AllowedSchemas` | `dbo, sec, tmt, imp, ams` | core adds `mst, lab, wf, coa, rpt`; `nc`, `iqc`, `inv` are added only when that optional module starts |
-| LocalDB | `LIMS2` does not exist yet; **58 leftover `LimsApiTests_*` databases** from earlier test runs | clean up before phase 0 |
+| LocalDB | `LIMS2` created by `db/lims_v2/scripts/Reset-LimsLocalDb.ps1` (phase 0); the 58 leftover `LimsApiTests_*` databases were dropped | - |
 | Docker | root `docker-compose.yml` points to `10.10.60.60` (`Timesheet`) | LocalDB uses named pipes and **cannot be reached from containers** → in the LocalDB period run the .NET services with `dotnet run` on the host, or switch to SQL Server in Docker (decision D6) |
 
 ---
@@ -37,8 +37,7 @@ Proposed new folder `db/lims_v2/` (root of the repo, next to the BS-* services):
 
 ```
 db/lims_v2/
-  baseline/
-    LIMS_V2_Database_Create.sql      # generated, copied from docs/new_version (tables, sec, sequences, indexes)
+  (baseline = docs/new_version/LIMS_V2_Database_Create.sql, generated; one copy only, read from there)
   seed/                              # idempotent MERGE scripts, run in name order
     010_sec_application.sql
     020_sec_user_group.sql
@@ -53,8 +52,9 @@ db/lims_v2/
   functions/<schema>/fn_<name>.sql
   testdata/<module>/*.sql            # demo / test data only, never run outside DEV
   tests/<module>/*.sql               # assertion scripts (RAISERROR on failure)
+  config/                            # examples for local service configuration (no secrets)
   scripts/
-    Reset-LimsLocalDb.ps1            # drop + create LIMS2 + seed + views + SPs + (optional) testdata + tests
+    Reset-LimsLocalDb.ps1            # drop + create LIMS2 + functions + views + SPs + seed + (optional) testdata + tests
     Test-LimsDb.ps1                  # run tests/ only
 ```
 
@@ -111,16 +111,23 @@ Phases 2 and 3 can run in parallel; after phase 5, phases 6/7/8 can run in paral
 
 ### Phase 0 - Local DB foundation
 
-| Deliverable | Detail |
-|---|---|
-| Clean LocalDB | drop the 58 `LimsApiTests_*` databases (confirm none is still needed) |
-| `db/lims_v2/` folder | layout of §2; copy the baseline create script |
-| `Reset-LimsLocalDb.ps1` | `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b`: drop `LIMS2` if exists → run baseline with `-v DatabaseName="LIMS2"` → seed → functions → views → procedures → optional `-WithTestData` → tests. Refuses any server other than LocalDB. |
-| Structure check (`tests/00_structure.sql`) | expected counts (core): 60 tables, 20 sequences, 68 FKs, no `nc`/`iqc`/`inv` schema; 0 system-named constraints outside `sec`; every LIMS table has PK; every FK column has an index; audit columns present on mutable tables |
-| Local connection for platform services | `.env` (not committed) for `BS-API-Secure/Authentication`, `ApiGateway`, `BS-API-Core`: `SERVERDB` and `SERVERDB_SECURITY` = `Server=(localdb)\MSSQLLocalDB;Database=LIMS2;Integrated Security=True;TrustServerCertificate=True`, `DB_SCHEMA=sec`, `DB_PROVIDER=SqlServer` |
-| `AllowedSchemas` | local `BS-API-Core/ApiCore/appsettings.Development.json` adds `mst, lab, wf, coa, rpt` |
+**Status 2026-11-28: done.**
 
-DoD: `Reset-LimsLocalDb.ps1` rebuilds `LIMS2` from zero in one command with exit code 0; structure check passes.
+| Deliverable | Detail | Status |
+|---|---|---|
+| Clean LocalDB | drop the 58 `LimsApiTests_*` databases (all created 2026-11-18 within one minute, ~0.9 GB) | done - dropped after confirmation, 0 left, `LIMS2` kept |
+| `db/lims_v2/` folder | layout of §2 + [README](../../db/lims_v2/README.md); the baseline is read from `docs/new_version/LIMS_V2_Database_Create.sql` (no copy, so it cannot drift) | done |
+| `Reset-LimsLocalDb.ps1` | drop `LIMS2` if exists → baseline with `-v DatabaseName="LIMS2"` → functions → views → procedures → seed → optional `-WithTestData` → tests. `sqlcmd -b -I` (QUOTED_IDENTIFIER ON). Refuses any server other than LocalDB (checked). Seed runs after procedures so it can call SPs | done - 2 s |
+| `Test-LimsDb.ps1` | runs `tests/**/*.sql`, reports PASS/FAIL per file, exit code 1 on any failure | done |
+| Structure check (`tests/00_structure.sql`) | core counts: 40 LIMS + 20 `sec` tables, 20 sequences, 68 FKs; no `nc`/`iqc`/`inv` schema; PK on every table; no system-named constraints; PK_/FK_/DF_/CK_/UX_/IX_ + table-name pattern; FK index rule; audit columns; collation `Thai_CI_AS`, RCSI ON, Query Store ON. Negative test done (a probe table without PK/index/audit produced 7 violations) | done |
+| Local connection for platform services | [config/lims2.localdb.env.example](../../db/lims_v2/config/lims2.localdb.env.example): keys to replace in the service `.env` files (Windows authentication, no password). Existing `.env` files are **not** changed - they are switched in phase 1 | done |
+| `AllowedSchemas` | `BS-API-Core/ApiCore/appsettings.Development.json` → `dbo, sec, tmt, imp, ams, mst, lab, wf, coa, rpt` (full list, because .NET binds arrays by index). Must be in appsettings: `DotNetEnv.Env.Load()` runs after `CreateBuilder()`, so `.env` cannot set it. `dotnet build` of ApiCore: 0 errors | done |
+
+Findings while building the check (rules adjusted to the design, not to the data):
+- **FK indexes**: 37 FKs have no supporting index. The design rule is "index every FK *used for navigation*" (tuning analysis §5.2), not every FK. They are listed as reviewed exceptions in the test (lookups to small masters, workflow-step references served by the filtered queue indexes, and 6 rarely navigated links: refer/retest tests, refer lots, COA lines, inbox, swab plan). A new FK fails the test until it is indexed or added to the list; review the 6 links with phase 5 query plans.
+- **Audit columns**: 7 tables are designed without `create_by`/`create_date` (`lab.t_lab_test_measurement`, `wf.t_wf_action_log` with its own `action_by`/`action_date`, `coa.t_coa_certificate_line`, `mst.t_com_running`, `rpt.t_rpt_daily_lab_summary`, `lab.t_lab_mpn_reference`, `lab.t_lab_frequency_counter`) - listed as exceptions.
+
+DoD: `Reset-LimsLocalDb.ps1` rebuilds `LIMS2` from zero in one command with exit code 0; structure check passes. **Met.**
 
 ---
 
