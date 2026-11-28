@@ -18,6 +18,25 @@ Development runs on **LocalDB** `(localdb)\MSSQLLocalDB`, database **`LIMS2`**, 
 
 Requirements: SQL Server LocalDB (2019 or later) and `sqlcmd` on `PATH`.
 
+The reset also runs `Set-LimsDevSecurity.ps1` (skip with `-SkipDevSecurity`): it issues the LIMS license and creates one `dev_<group>` user per group. The license key and the dev password are in `db/lims_v2/.local/dev-security.json` (git-ignored, DEV only).
+
+## Run the platform services against LIMS2 (host, not Docker)
+
+LocalDB is not reachable from containers. The `.env` of `BS-API-Secure/Authentication`, `BS-API-Secure/ApiGateway` and `BS-API-Core/ApiCore` point to LIMS2 (see `config/lims2.localdb.env.example`).
+
+```powershell
+# 1. Authentication (http://localhost:5102)
+cd BS-API-Secure\Authentication; dotnet run --launch-profile http
+```
+
+```powershell
+# 2. gateway (http://localhost:5290) - local ocelot.json with localhost ports, platform files unchanged
+.\db\lims_v2\scripts\New-LimsLocalGatewayConfig.ps1
+cd BS-API-Secure\ApiGateway; dotnet run --launch-profile http -- --contentRoot ..\..\db\lims_v2\.local\gateway
+```
+
+Login: `POST http://localhost:5290/v1/api/login` with `application_license`, `username` (`dev_admin`, `dev_tester` ...), `password`, `platform` = `WEB`.
+
 ## Layout
 
 | Folder | Content | Rule |
@@ -30,9 +49,10 @@ Requirements: SQL Server LocalDB (2019 or later) and `sqlcmd` on `PATH`.
 | `testdata/<module>/` | demo / test data | DEV only, loaded with `-WithTestData` |
 | `tests/` | assertion scripts | `RAISERROR(..., 16, 1)` on failure, `PRINT 'PASS ...'` on success |
 | `config/` | examples for local service configuration | no real secrets |
-| `scripts/` | `Reset-LimsLocalDb.ps1`, `Test-LimsDb.ps1` | |
+| `scripts/` | `Reset-LimsLocalDb.ps1`, `Test-LimsDb.ps1`, `Set-LimsDevSecurity.ps1`, `New-LimsLocalGatewayConfig.ps1` | LocalDB / DEV only |
+| `.local/` | dev credentials, generated gateway config | git-ignored, never commit |
 
-Run order of `Reset-LimsLocalDb.ps1`: drop `LIMS2` → baseline → `functions` → `views` → `procedures` → `seed` → `testdata` (optional) → `tests`.
+Run order of `Reset-LimsLocalDb.ps1`: drop `LIMS2` → baseline → `functions` → `views` → `procedures` → `seed` → dev security → `testdata` (optional) → `tests`.
 Inside a folder files run in path order, so prefix a number (`010_`, `020_`) when one file depends on another.
 
 ## Optional modules

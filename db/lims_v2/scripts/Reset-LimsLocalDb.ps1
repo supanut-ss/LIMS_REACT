@@ -17,6 +17,7 @@ param(
     [string]$Server = '(localdb)\MSSQLLocalDB',
     [string]$Database = 'LIMS2',
     [switch]$WithTestData,
+    [switch]$SkipDevSecurity,      # do not issue the dev license / dev users (Set-LimsDevSecurity.ps1)
     [switch]$SkipTests
 )
 
@@ -78,11 +79,19 @@ Write-Host '- baseline (generated create script)'
 $out = Invoke-LimsSql -Arguments @('-d', 'master', '-i', $baseline, '-v', "DatabaseName=$Database") -Label 'baseline'
 $out | Where-Object { "$_" -like 'LIMS V2 database*' } | ForEach-Object { Write-Host "  $_" }
 
-$folders = @('functions', 'views', 'procedures', 'seed')
-if ($WithTestData) { $folders += 'testdata' }
-foreach ($folder in $folders) {
+foreach ($folder in @('functions', 'views', 'procedures', 'seed')) {
     $n = Invoke-SqlFolder -Folder $folder
     Write-Host ("- {0,-10} {1} file(s)" -f $folder, $n)
+}
+
+# license + dev users need the platform encryption, so they are issued by a script, not by seed SQL
+if (-not $SkipDevSecurity) {
+    & (Join-Path $PSScriptRoot 'Set-LimsDevSecurity.ps1') -Server $Server -Database $Database
+}
+
+if ($WithTestData) {
+    $n = Invoke-SqlFolder -Folder 'testdata'
+    Write-Host ("- {0,-10} {1} file(s)" -f 'testdata', $n)
 }
 
 if (-not $SkipTests) {

@@ -1,0 +1,2 @@
+# DEV-only local files: dev credentials, generated gateway config - never commit
+.local/

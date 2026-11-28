@@ -133,6 +133,26 @@ DoD: `Reset-LimsLocalDb.ps1` rebuilds `LIMS2` from zero in one command with exit
 
 ### Phase 1 - Security & platform (`sec`)
 
+**Status 2026-11-28: done on LocalDB.** Result of the work:
+
+| Item | Result |
+|---|---|
+| Platform version | The BS-API-Secure that was in this repo (same as BS-Platform `main`) stores flags as `'YES'`/`'NO'` and could not log in against the WCS `sec` schema of LIMS2 (`bit`). **Replaced by the BS-API-Secure of `auot_sortation_cp_all`** (the version WCS runs, `bit` flags) - decided 2026-11-28. Old copy kept in `_backup/BS-API-Secure_before_sortation_20261128` (git-ignored). `dotnet build` Authentication + ApiGateway: 0 errors |
+| Services → LocalDB | `.env` of `BS-API-Secure/Authentication`, `BS-API-Secure/ApiGateway`, `BS-API-Core/ApiCore`: `SERVERDB`, `SERVERDB_SECURITY` = LIMS2 on LocalDB (Windows auth), `DB_SCHEMA=sec`, `DB_PROVIDER=SqlServer`; previous ApiCore `.env` kept in `_backup/` |
+| Seed | `seed/010_sec_application.sql` (LIMS row, license placeholder), `020_sec_user_group.sql` (15 core groups), `030_sec_menu.sql` (8 headers + 7 System screens), `040_sec_user_group_menu.sql` (ADMIN all rights, others view on their module headers). Idempotent: a second run leaves `@@DBTS` unchanged |
+| License + dev users | `scripts/Set-LimsDevSecurity.ps1` (called by the reset): license fields and passwords must be encrypted with the BS-API-Secure key, so plain SQL cannot bootstrap a database. The script reproduces the platform encryption (key read from the platform source, not copied), issues the license and creates `dev_<group>` for all 15 groups; license key + shared dev password in `db/lims_v2/.local/dev-security.json` (git-ignored, reused across resets). LocalDB only |
+| Local gateway | `scripts/New-LimsLocalGatewayConfig.ps1` writes `db/lims_v2/.local/gateway` (ocelot.json with Docker hosts → localhost ports); gateway runs with `--contentRoot` - platform files unchanged |
+| Tests | `tests/sec/010_sec_seed.sql`: application, 15 groups, headers/screens consistent, ADMIN full rights, every group sees ≥ 1 header, no orphan permissions, only ADMIN on System, `usp_get_menu_assign` returns a visible header for every group - PASS |
+| Verified end to end | Authentication `:5102` + Gateway `:5290` (`dotnet run`): login OK for `dev_admin`, `dev_tester`, `dev_qmr`, `dev_qc_supervisor` (JWT + refresh token), wrong password rejected, `/v1/api/menu` without token → 401; menus per group as seeded (ADMIN 15/15, TESTER 4, QMR 4, QC_SUPERVISOR 6) |
+| Combobox | moved to the phase that uses each list (values must come from legacy): `ITEM_CATEGORY`, `EQUIPMENT_TYPE` → phase 2, `PREFIX_LIMIT`, `SAMPLING_TYPE` → phase 4, `DOC_TYPE` → phase 5; platform list `menu_type` with the System screens when the frontend is set up |
+| Not done | D1 (`rpt`/`imp`/`noti` platform tables) still open - not needed for login; BS-API-Core not yet started against LIMS2 (phase 2 DoD) |
+
+Findings to raise with the platform team (not changed in LIMS):
+- Passwords and license fields are **reversibly encrypted** (AES) with a key hard-coded in `Encryption.cs` (the same string is used as the `sa` password in the root `docker-compose.yml`). Anyone with the source and DB read access can decrypt all passwords. Recommended: one-way hash (PBKDF2/Argon2) for passwords and the key from a secret store.
+- After a failed login followed by successful logins, `access_failed_count` of `dev_admin` stayed at 1 although `AuthService` intends to reset it - to investigate.
+
+Original deliverables:
+
 | Deliverable | Detail |
 |---|---|
 | Application | `sec.t_com_application` row for LIMS |
@@ -143,7 +163,7 @@ DoD: `Reset-LimsLocalDb.ps1` rebuilds `LIMS2` from zero in one command with exit
 | Combobox groups | `ITEM_CATEGORY`, `PREFIX_LIMIT`, `SAMPLING_TYPE`, `DOC_TYPE`, `EQUIPMENT_TYPE` (values from legacy); `NC_TROUBLE`, `ST_OBJECTIVE` come with their optional modules |
 | Resources | resource rule `resource_group = <table/view name>`, `resource_name = <column>`, TH/EN; seed per module phase |
 
-DoD: login through BS-API-Secure against `LIMS2` on LocalDB works (run Authentication + Gateway with `dotnet run`), JWT issued, menu permission SP `sec.usp_get_menu_assign` returns the skeleton menus for each dev group.
+DoD: login through BS-API-Secure against `LIMS2` on LocalDB works (run Authentication + Gateway with `dotnet run`), JWT issued, menu permission SP `sec.usp_get_menu_assign` returns the skeleton menus for each dev group. **Met.**
 
 ---
 
