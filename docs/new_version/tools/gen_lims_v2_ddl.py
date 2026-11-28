@@ -576,7 +576,7 @@ w("""/* ========================================================================
    Security : schema [sec] is a structural copy of WCS.sec (20 tables, 3 views, 21 SPs, 2 functions,
               8 sequences) so BS-API-Secure (Authentication / TokenManagement / ApiGateway) works unchanged.
               No user, token or password data is copied.
-   Run with : sqlcmd -S <server> -E -b -i LIMS_V2_Database_Create.sql -v DatabaseName="LIMS_NK_V2"
+   Run with : sqlcmd -S <server> -E -b -i LIMS_V2_Database_Create.sql -v DatabaseName="LIMS2"
               (DatabaseName is required; there is no default so a wrong target is never assumed)
    ===================================================================================== */
 :on error exit
