@@ -1,10 +1,11 @@
 <#
 .SYNOPSIS
-    Run the LIMS2 database tests (db/lims_v2/tests/**/*.sql).
+    Run the LIMS2 database tests (db/lims_v2/tests/**/*.sql and *.ps1).
 
 .DESCRIPTION
     Each test file raises an error (severity 16) when an assertion fails and prints 'PASS ...' otherwise.
-    All files are run; the script exits with code 1 if any of them failed.
+    A *.ps1 test (for what one session cannot test, e.g. concurrency) gets -Server and -Database and
+    passes with exit code 0. All files are run in path order; the script exits with code 1 if any of them failed.
     Read-only by convention: tests must not leave data behind (use a transaction and roll it back).
 
 .EXAMPLE
@@ -23,7 +24,7 @@ $ErrorActionPreference = 'Stop'
 
 $dbRoot = Split-Path -Parent $PSScriptRoot
 $testRoot = Join-Path $dbRoot 'tests'
-$files = @(Get-ChildItem -Path $testRoot -Filter '*.sql' -Recurse -File |
+$files = @(Get-ChildItem -Path $testRoot -Include '*.sql', '*.ps1' -Recurse -File |
            Where-Object { $_.FullName -like "*$Filter*" } | Sort-Object FullName)
 
 if ($files.Count -eq 0) { Write-Host "No test files found under $testRoot (filter '$Filter')."; exit 1 }
@@ -33,7 +34,11 @@ $failed = 0
 foreach ($f in $files) {
     $rel = $f.FullName.Substring($testRoot.Length + 1)
     $ErrorActionPreference = 'Continue'      # Windows PowerShell 5.1 turns native stderr into terminating errors under 'Stop'
-    $output = & sqlcmd -S $Server -E -b -I -d $Database -i $f.FullName 2>&1
+    if ($f.Extension -eq '.ps1') {
+        $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $f.FullName -Server $Server -Database $Database 2>&1
+    } else {
+        $output = & sqlcmd -S $Server -E -b -I -f 65001 -d $Database -i $f.FullName 2>&1
+    }
     $code = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
     if ($code -eq 0) {

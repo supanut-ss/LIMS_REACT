@@ -80,6 +80,10 @@ Item master for all stages (replaces t_wms_item + t_wms_item_rm/_fg/_bulk/_pm/_q
 | update_by | nvarchar(40) | Y |  | User ID of the last modifier |
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
+| valid_from | datetime2(3) | N | GENERATED ALWAYS AS ROW START HIDDEN | System-versioning period start |
+| valid_to | datetime2(3) | N | GENERATED ALWAYS AS ROW END HIDDEN | System-versioning period end |
+
+System-versioned: history in `mst.t_mst_item_history` (query with `FOR SYSTEM_TIME`).
 
 Indexes: `UX_t_mst_item_item_number (item_number)` · `IX_t_mst_item_type (item_type) INCLUDE (item_number, item_name) WHERE is_active = 1`
 
@@ -107,6 +111,10 @@ QC attributes of an item (1:1 with item; legacy t_wms_item_rm QC columns)
 | update_by | nvarchar(40) | Y |  | User ID of the last modifier |
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
+| valid_from | datetime2(3) | N | GENERATED ALWAYS AS ROW START HIDDEN | System-versioning period start |
+| valid_to | datetime2(3) | N | GENERATED ALWAYS AS ROW END HIDDEN | System-versioning period end |
+
+System-versioned: history in `mst.t_mst_item_qc_profile_history` (query with `FOR SYSTEM_TIME`).
 
 ### `mst.t_mst_item_partner`
 
@@ -154,7 +162,7 @@ Warehouse / building / line / area / sampling point hierarchy (t_wms_wh, t_st_bu
 | location_type | varchar(10) | N | CK IN ('WH', 'BUILDING', 'LINE', 'AREA', 'POINT', 'STORE') |  |
 | location_code | nvarchar(50) | N |  |  |
 | location_name | nvarchar(200) | N |  |  |
-| flow_code | varchar(20) | Y |  | Legacy wh_id semantics (RM / PM / JP / JP(FG) / BULK / FG): drives scan mode and auto rules |
+| flow_code | varchar(20) | Y | CK IN ('RM', 'PM', 'JP', 'JP(FG)', 'BULK', 'FG') | Legacy wh_id semantics (RM / PM / JP / JP(FG) / BULK / FG): drives scan mode and auto rules |
 | is_active | bit | N | DF ((1)) |  |
 | legacy_id | uniqueidentifier | Y |  |  |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
@@ -162,6 +170,10 @@ Warehouse / building / line / area / sampling point hierarchy (t_wms_wh, t_st_bu
 | update_by | nvarchar(40) | Y |  | User ID of the last modifier |
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
+| valid_from | datetime2(3) | N | GENERATED ALWAYS AS ROW START HIDDEN | System-versioning period start |
+| valid_to | datetime2(3) | N | GENERATED ALWAYS AS ROW END HIDDEN | System-versioning period end |
+
+System-versioned: history in `mst.t_mst_location_history` (query with `FOR SYSTEM_TIME`).
 
 Indexes: `UX_t_mst_location_type_code (location_type, location_code)` · `IX_t_mst_location_parent (parent_location_id)`
 

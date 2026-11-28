@@ -41,10 +41,11 @@ CREATE_ONLY = 'create' # create_by, create_date (append-only tables)
 def C(name, typ, null=True, default=None, fk=None, check=None, desc=None):
     return dict(name=name, typ=typ, null=null, default=default, fk=fk, check=check, desc=desc)
 
-def T(schema, entity, desc, pk, cols, audit=AUDIT, ux=(), ix=(), checks=(), prefix=None, compress=False):
+def T(schema, entity, desc, pk, cols, audit=AUDIT, ux=(), ix=(), checks=(), prefix=None, compress=False, temporal=False):
+    # temporal=True: system-versioned (hidden valid_from/valid_to, history table <name>_history)
     name = f"t_{prefix or schema}_{entity}"
     return dict(schema=schema, name=name, entity=entity, desc=desc, pk=pk, cols=cols, audit=audit,
-                ux=ux, ix=ix, checks=checks, compress=compress)
+                ux=ux, ix=ix, checks=checks, compress=compress, temporal=temporal)
 
 def IN(*vals):
     return 'IN (' + ', '.join("'" + v + "'" for v in vals) + ')'
@@ -82,7 +83,8 @@ T('mst', 'item', 'Item master for all stages (replaces t_wms_item + t_wms_item_r
     C('shelf_life_days', 'int'),
     C('is_active', 'bit', False, '((1))'),
     C('legacy_id', 'uniqueidentifier')],
-  ux=[('item_number', ['item_number'], None)], ix=[('type', ['item_type'], ['item_number', 'item_name'], 'is_active = 1')]),
+  ux=[('item_number', ['item_number'], None)], ix=[('type', ['item_type'], ['item_number', 'item_name'], 'is_active = 1')],
+  temporal=True),
 T('mst', 'item_qc_profile', 'QC attributes of an item (1:1 with item; legacy t_wms_item_rm QC columns)',
   ('natural', ['item_id']), [
     C('item_id', 'int', False, fk='mst.t_mst_item'),
@@ -96,7 +98,8 @@ T('mst', 'item_qc_profile', 'QC attributes of an item (1:1 with item; legacy t_w
     C('is_qc_receive_only', 'bit', False, '((0))'),
     C('is_result_only', 'bit', False, '((0))'),
     C('has_process_control', 'bit', False, '((0))'),
-    C('requires_bulk_link', 'bit', False, '((1))', desc='BR-08: FG must reference a bulk lot (legacy hard-coded exceptions F112/F242/F243/F258)')]),
+    C('requires_bulk_link', 'bit', False, '((1))', desc='BR-08: FG must reference a bulk lot (legacy hard-coded exceptions F112/F242/F243/F258)')],
+  temporal=True),
 T('mst', 'item_partner', 'Approved item x supplier (legacy t_wms_item_rm is keyed by item + supplier)',
   ('natural', ['item_id', 'partner_id']), [
     C('item_id', 'int', False, fk='mst.t_mst_item'), C('partner_id', 'int', False, fk='mst.t_mst_partner'),
@@ -111,9 +114,11 @@ T('mst', 'location', 'Warehouse / building / line / area / sampling point hierar
     C('parent_location_id', 'int', fk='mst.t_mst_location'),
     C('location_type', 'varchar(10)', False, check=IN('WH', 'BUILDING', 'LINE', 'AREA', 'POINT', 'STORE')),
     C('location_code', 'nvarchar(50)', False), C('location_name', 'nvarchar(200)', False),
-    C('flow_code', 'varchar(20)', desc='Legacy wh_id semantics (RM / PM / JP / JP(FG) / BULK / FG): drives scan mode and auto rules'),
+    C('flow_code', 'varchar(20)', check=IN('RM', 'PM', 'JP', 'JP(FG)', 'BULK', 'FG'),
+      desc='Legacy wh_id semantics (RM / PM / JP / JP(FG) / BULK / FG): drives scan mode and auto rules'),
     C('is_active', 'bit', False, '((1))'), C('legacy_id', 'uniqueidentifier')],
-  ux=[('type_code', ['location_type', 'location_code'], None)], ix=[('parent', ['parent_location_id'], None, None)]),
+  ux=[('type_code', ['location_type', 'location_code'], None)], ix=[('parent', ['parent_location_id'], None, None)],
+  temporal=True),
 T('mst', 'equipment', 'Packing machines and lab instruments (t_lims_packing_machine, IQC instruments)',
   ('identity', 'equipment_id', 'int'), [
     C('equipment_code', 'nvarchar(50)', False), C('equipment_name', 'nvarchar(200)', False),
@@ -682,6 +687,10 @@ for t in TABLES:
     for c in cols:
         typ = c['typ']
         lines.append(f"    [{c['name']}] {typ} {'NULL' if c['null'] else 'NOT NULL'}")
+    if t['temporal']:
+        lines.append("    [valid_from] datetime2(3) GENERATED ALWAYS AS ROW START HIDDEN NOT NULL")
+        lines.append("    [valid_to] datetime2(3) GENERATED ALWAYS AS ROW END HIDDEN NOT NULL")
+        lines.append("    PERIOD FOR SYSTEM_TIME ([valid_from], [valid_to])")
     pkc = ', '.join(f'[{c}]' for c in pk_cols(t))
     comp = ' WITH (DATA_COMPRESSION = PAGE)' if t['compress'] else ''
     lines.append(f"    CONSTRAINT [PK_{tn}] PRIMARY KEY CLUSTERED ({pkc}){comp}")
@@ -710,6 +719,11 @@ for t in TABLES:
         f_ = f' WHERE {filt}' if filt else ''
         comp = ' WITH (DATA_COMPRESSION = PAGE)' if t['compress'] else ''
         w(f"CREATE NONCLUSTERED INDEX [IX_{tn}_{p}] ON [{t['schema']}].[{tn}] ({', '.join('['+k+']' for k in kc)}){i_}{f_}{comp};")
+    if t['temporal']:   # SQL Server creates the history table; its clustered index is renamed to the convention
+        hn = f"{tn}_history"
+        w(f"ALTER TABLE [{t['schema']}].[{tn}] SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [{t['schema']}].[{hn}], DATA_CONSISTENCY_CHECK = ON));")
+        w(f"EXEC sp_rename N'{t['schema']}.{hn}.ix_{hn}', N'IX_{hn}_period', N'INDEX';")
+        w(f"EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'History of {t['schema']}.{tn} (system-versioned, read-only)', @level0type=N'SCHEMA', @level0name=N'{t['schema']}', @level1type=N'TABLE', @level1name=N'{hn}';")
     w(f"EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'{q(t['desc'])}', @level0type=N'SCHEMA', @level0name=N'{t['schema']}', @level1type=N'TABLE', @level1name=N'{tn}';")
     for c in cols:
         if c['desc']:
@@ -727,6 +741,10 @@ for t in TABLES:
             extra.append('FK → `' + ref + '`')
         if c['name'] in pk_cols(t): extra.insert(0, 'PK')
         md.append(f"| {c['name']} | {c['typ']} | {'Y' if c['null'] else 'N'} | {'; '.join(extra).replace('|', '/')} | {(c['desc'] or '').replace('|', '/')} |")
+    if t['temporal']:
+        md.append("| valid_from | datetime2(3) | N | GENERATED ALWAYS AS ROW START HIDDEN | System-versioning period start |")
+        md.append("| valid_to | datetime2(3) | N | GENERATED ALWAYS AS ROW END HIDDEN | System-versioning period end |")
+        md.append(f"\nSystem-versioned: history in `{t['schema']}.{tn}_history` (query with `FOR SYSTEM_TIME`).")
     idx = [f"UX_{tn}_{p} ({', '.join(kc)})" + (f" WHERE {f}" if f else '') for p, kc, f in t['ux']]
     idx += [f"IX_{tn}_{p} ({', '.join(kc)})" + (f" INCLUDE ({', '.join(inc)})" if inc else '') + (f" WHERE {f}" if f else '') for p, kc, inc, f in t['ix']]
     if idx:
@@ -774,5 +792,5 @@ for s in schemas:
     hdr.append(f"| `{s}` | " + ', '.join(f"`{t['name']}`" for t in TABLES if t['schema'] == s) + ' |')
 hdr.append('| `sec` | reused from WCS - see [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md) §4 |\n')
 open(OUT_MD, 'w', encoding='utf-8').write('\n'.join(hdr + md))
-print('modules', MODULE_TEXT, '| tables', len(TABLES), 'fks', len(fk_stmts),
+print('modules', MODULE_TEXT, '| tables', len(TABLES), 'history', sum(1 for t in TABLES if t['temporal']), 'fks', len(fk_stmts),
       'sequences', sum(1 for t in TABLES if t['pk'][0] == 'seq'))

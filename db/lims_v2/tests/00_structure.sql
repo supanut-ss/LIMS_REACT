@@ -8,14 +8,15 @@ SET NOCOUNT ON;
 
 DECLARE @expected TABLE (item sysname PRIMARY KEY, expected int NOT NULL);
 INSERT @expected VALUES
-    (N'lims_tables', 40), (N'sec_tables', 20), (N'sequences', 20), (N'foreign_keys', 68);
+    (N'lims_tables', 40), (N'history_tables', 3), (N'sec_tables', 20), (N'sequences', 20), (N'foreign_keys', 68);
 
 DECLARE @fail TABLE (id int IDENTITY PRIMARY KEY, msg nvarchar(400) NOT NULL);
 
 /* ---- object counts */
 DECLARE @actual TABLE (item sysname PRIMARY KEY, actual int NOT NULL);
 INSERT @actual
-SELECT N'lims_tables', COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) <> N'sec' AND is_ms_shipped = 0
+SELECT N'lims_tables', COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) <> N'sec' AND is_ms_shipped = 0 AND temporal_type <> 1
+UNION ALL SELECT N'history_tables', COUNT(*) FROM sys.tables WHERE temporal_type = 1
 UNION ALL SELECT N'sec_tables', COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) = N'sec'
 UNION ALL SELECT N'sequences', COUNT(*) FROM sys.sequences
 UNION ALL SELECT N'foreign_keys', COUNT(*) FROM sys.foreign_keys;
@@ -30,11 +31,26 @@ INSERT @fail (msg)
 SELECT CONCAT(N'optional schema present: ', name)
 FROM sys.schemas WHERE name IN (N'nc', N'iqc', N'inv');
 
-/* ---- every LIMS table has a primary key */
+/* ---- system-versioned masters (design section 10.3): history table <name>_history in the same schema */
+DECLARE @temporal TABLE (table_name nvarchar(300) PRIMARY KEY);
+INSERT @temporal VALUES (N'mst.t_mst_item'), (N'mst.t_mst_item_qc_profile'), (N'mst.t_mst_location');
+INSERT @fail (msg)
+SELECT CONCAT(N'not system-versioned: ', x.table_name)
+FROM @temporal x
+LEFT JOIN sys.tables t ON t.object_id = OBJECT_ID(x.table_name)
+LEFT JOIN sys.tables h ON h.object_id = t.history_table_id
+WHERE t.temporal_type IS NULL OR t.temporal_type <> 2
+   OR h.name IS NULL OR h.name <> t.name + N'_history' OR h.schema_id <> t.schema_id;
+INSERT @fail (msg)
+SELECT CONCAT(N'unexpected system-versioned table: ', SCHEMA_NAME(schema_id), N'.', name)
+FROM sys.tables
+WHERE temporal_type = 2 AND SCHEMA_NAME(schema_id) + N'.' + name NOT IN (SELECT table_name FROM @temporal);
+
+/* ---- every LIMS table has a primary key (history tables cannot have one) */
 INSERT @fail (msg)
 SELECT CONCAT(N'no primary key: ', SCHEMA_NAME(t.schema_id), N'.', t.name)
 FROM sys.tables t
-WHERE SCHEMA_NAME(t.schema_id) <> N'sec'
+WHERE SCHEMA_NAME(t.schema_id) <> N'sec' AND t.temporal_type <> 1
   AND NOT EXISTS (SELECT 1 FROM sys.key_constraints k WHERE k.parent_object_id = t.object_id AND k.type = 'PK');
 
 /* ---- no system-named constraints outside sec */

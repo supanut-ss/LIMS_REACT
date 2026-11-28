@@ -41,10 +41,10 @@ if (-not (Test-Path $baseline)) { throw "Baseline create script not found: $base
 
 function Invoke-LimsSql {
     param([string[]]$Arguments, [string]$Label)
-    # -b: exit code 1 on error, -I: QUOTED_IDENTIFIER ON (needed for filtered indexes, computed columns)
+    # -b: exit code 1 on error, -I: QUOTED_IDENTIFIER ON (filtered indexes), -f 65001: scripts are UTF-8 (Thai labels)
     $prev = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'      # Windows PowerShell 5.1 turns native stderr into terminating errors under 'Stop'
-    $output = & sqlcmd -S $Server -E -b -I @Arguments 2>&1
+    $output = & sqlcmd -S $Server -E -b -I -f 65001 @Arguments 2>&1
     $code = $LASTEXITCODE
     $ErrorActionPreference = $prev
     $output | ForEach-Object { Write-Verbose "$_" }

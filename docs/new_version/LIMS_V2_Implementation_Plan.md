@@ -169,6 +169,24 @@ DoD: login through BS-API-Secure against `LIMS2` on LocalDB works (run Authentic
 
 ### Phase 2 - Master data (`mst`)
 
+**Status 2026-11-28: done on LocalDB** (values that must come from legacy are provisional - see "Open").
+
+| Item | Result |
+|---|---|
+| Review / generator | `flow_code` got a CHECK (`RM, PM, JP, JP(FG), BULK, FG`); QC profile flags already in the design. `T(..., temporal=True)` in the generator: hidden `valid_from`/`valid_to`, history `<table>_history` in the same schema, clustered history index renamed to `IX_<history>_period`. Baseline regenerated (40 tables + 3 history) |
+| Temporal (D7) | **decided: yes** - `mst.t_mst_item`, `mst.t_mst_item_qc_profile`, `mst.t_mst_location` are system-versioned. Period columns are `HIDDEN`, so `SELECT *` / `OUTPUT INSERTED.*` of DynamicCrudService never return them and grids cannot send them back (verified) |
+| Views | `mst.v_mst_item` (item + profile with defaults + base unit + category text, key `item_id`); `mst.v_mst_user_location_scope` (BR-14: mapped locations and their active descendants, one row per user/location, `scope_location_id` = nearest mapping) |
+| Running numbers | `mst.usp_mst_running_next @in_vchRunningType, @in_dtAsOf, @out_vchNumber OUTPUT, @out_intRunning OUTPUT`. Definition = `mst.t_com_config` key `RUNNING.<type>` with a mask (`{yyyy} {yy} {MM} {dd}` + one `{0...0}` counter); the reset period follows the mask (day / month / year / never). `UPDATE ... WITH (UPDLOCK, HOLDLOCK) ... OUTPUT` in a transaction; overflow and bad masks raise errors instead of the legacy silent `RIGHT()` truncation |
+| Seed | `031_sec_menu_mst.sql` (7 master screens `/master/*`), `050_sec_combobox_mst.sql` (ITEM_TYPE, PARTNER_TYPE, LOCATION_TYPE, FLOW_CODE, RELATION_TYPE, RISK_LEVEL mirror the CHECKs; UOM_CLASS, EQUIPMENT_TYPE), `060_sec_resource_mst.sql` (TH/EN for every visible column of 13 `mst` tables/views - a column without a label stops the seed), `110_mst_uom.sql` (14 units), `120_mst_location.sql` (flow warehouses RM, PM, JP, JP(FG)), `130_mst_config.sql` (`RUNNING.RECEIPT/SAMPLE/SAMPLING_PLAN/CERTIFICATE`). Second run: `@@DBTS` unchanged, no history rows |
+| Test data | `testdata/mst/010_mst_testdata.sql`: 22 items (RM, PM, BULK, FG, 2 fresh-food RM, 2 FG without bulk link), 10 partners, 14 production locations (SP1/SP2/EX1 -> buildings A/B/D -> lines -> points), 4 packing machines, approved suppliers, bulk -> FG links, profiles + data scope for the dev users |
+| DB tests | `tests/mst/010_mst_seed.sql` (screens, combobox = CHECK values, resources complete, every RUNNING mask valid), `020_running_number.sql` (formats, period reset, rollback returns the number, 5 error cases), `021_running_concurrency.ps1` (8 sessions x 50 calls: 400 distinct numbers, no gap), `030_user_location_scope.sql`, `040_temporal_and_crud.sql`; the structure test checks the 3 system-versioned tables. `Test-LimsDb.ps1` also runs `*.ps1` tests; sqlcmd runs with `-f 65001` (Thai labels) |
+| Verified end to end | Authentication + ApiCore + Gateway (`dotnet run`): login `dev_admin`; `dynamic/create` on `t_mst_item` (identity, temporal) fills `create_by` and returns no period column; `dynamic/update` writes the old version to `t_mst_item_history`; natural-key `t_mst_item_qc_profile`; sequence key `t_com_attachment`; `dynamic/datagrid` on `v_mst_item`; `dynamic/combobox` FLOW_CODE (6 values); `dynamic/delete` |
+| Platform fix (local, not committed) | the sortation `TokenManagement` needs `IDbConnectionFactory`; `BS-API-Core/ApiCore/Program.cs` got the same registration block as the sortation ApiCore (startup failed without it). Other services using `TokenManagement` (Import-Export, Notification, Mobile) need the same check when they are started |
+
+Open (values from legacy, `.117` not reachable): UOM list (legacy `t_lims_uom` 9 rows), warehouse names and the other legacy warehouses, `ITEM_CATEGORY` (legacy `t_wms_item_category` is empty - ask the users), running prefixes (`t_wms_rule PREFIX_*_FOR_RUNNING`, confirm in phases 5/7/8). Group rights on the master screens are provisional (ADMIN full, QC_SUPERVISOR view). The concurrency test hung once (Wait-Process timeout) and did not repeat in 14 runs; it now reports the blocking chain and stops the sessions if it happens again.
+
+Original deliverables:
+
 Tables: `t_mst_uom`, `t_mst_partner`, `t_mst_item`, `t_mst_item_qc_profile`, `t_mst_item_partner`, `t_mst_item_relation`, `t_mst_location`, `t_mst_equipment`, `t_mst_user_profile`, `t_mst_user_location`, `t_com_attachment`, `t_com_config`, `t_com_running`.
 
 | Deliverable | Detail |
@@ -377,7 +395,7 @@ DoD for each optional module: same checklist as §5, plus one document of the mo
 | D4 | COA print: Jasper or DinkToPdf | phase 7 | Jasper |
 | D5 | Migration tool after baseline freeze: DbUp or EF Core migrations | phase 10 | DbUp (SQL-first, matches DB-first approach) |
 | D6 | During the LocalDB period, run platform services on the host (`dotnet run`) or use SQL Server in Docker? | phase 1 | host `dotnet run` (LocalDB is not reachable from containers) |
-| D7 | Temporal tables on `mst` item/profile/location | phase 2 | yes |
+| D7 | Temporal tables on `mst` item/profile/location | phase 2 | **decided: yes** (done in phase 2, hidden period columns) |
 | D8 | Optional modules | - | **decided: Special Test, NC, IQC, Reserve sample, LabX/OCR are optional (§4); their tables are not created at start - only what the core uses** |
 | D9 | Without O5, instrument results (pH, LOD/moisture, NaCl, fat, MSG, KF …) are typed in by testers in V2 - acceptable for the period between core go-live and O5? | phase 5 | confirm with the lab (affects workload and data-entry errors) |
 | D10 | Without O2, NC stays in legacy while lots are judged in V2: how does an NC document refer to a V2 lot that is `QUARANTINE N/C`? | phase 5 | confirm process (e.g. NC raised in legacy by lot number, or bring O2 forward) |

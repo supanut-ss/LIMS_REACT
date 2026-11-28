@@ -2835,6 +2835,9 @@ CREATE TABLE [mst].[t_mst_item] (
     [update_by] nvarchar(40) NULL,
     [update_date] datetime NULL,
     [rowversion] rowversion NOT NULL,
+    [valid_from] datetime2(3) GENERATED ALWAYS AS ROW START HIDDEN NOT NULL,
+    [valid_to] datetime2(3) GENERATED ALWAYS AS ROW END HIDDEN NOT NULL,
+    PERIOD FOR SYSTEM_TIME ([valid_from], [valid_to]),
     CONSTRAINT [PK_t_mst_item] PRIMARY KEY CLUSTERED ([item_id])
 );
 GO
@@ -2843,6 +2846,9 @@ ALTER TABLE [mst].[t_mst_item] ADD CONSTRAINT [DF_t_mst_item_is_active] DEFAULT 
 ALTER TABLE [mst].[t_mst_item] ADD CONSTRAINT [DF_t_mst_item_create_date] DEFAULT (getdate()) FOR [create_date];
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_mst_item_item_number] ON [mst].[t_mst_item] ([item_number]);
 CREATE NONCLUSTERED INDEX [IX_t_mst_item_type] ON [mst].[t_mst_item] ([item_type]) INCLUDE ([item_number], [item_name]) WHERE is_active = 1;
+ALTER TABLE [mst].[t_mst_item] SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [mst].[t_mst_item_history], DATA_CONSISTENCY_CHECK = ON));
+EXEC sp_rename N'mst.t_mst_item_history.ix_t_mst_item_history', N'IX_t_mst_item_history_period', N'INDEX';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'History of mst.t_mst_item (system-versioned, read-only)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_history';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Item master for all stages (replaces t_wms_item + t_wms_item_rm/_fg/_bulk/_pm/_qa, RM_master, t_sw_item, t_st_item)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item', @level2type=N'COLUMN', @level2name=N'item_id';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Item code (legacy item_number / item_rm_code)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item', @level2type=N'COLUMN', @level2name=N'item_number';
@@ -2874,6 +2880,9 @@ CREATE TABLE [mst].[t_mst_item_qc_profile] (
     [update_by] nvarchar(40) NULL,
     [update_date] datetime NULL,
     [rowversion] rowversion NOT NULL,
+    [valid_from] datetime2(3) GENERATED ALWAYS AS ROW START HIDDEN NOT NULL,
+    [valid_to] datetime2(3) GENERATED ALWAYS AS ROW END HIDDEN NOT NULL,
+    PERIOD FOR SYSTEM_TIME ([valid_from], [valid_to]),
     CONSTRAINT [PK_t_mst_item_qc_profile] PRIMARY KEY CLUSTERED ([item_id])
 );
 GO
@@ -2888,6 +2897,9 @@ ALTER TABLE [mst].[t_mst_item_qc_profile] ADD CONSTRAINT [DF_t_mst_item_qc_profi
 ALTER TABLE [mst].[t_mst_item_qc_profile] ADD CONSTRAINT [DF_t_mst_item_qc_profile_has_process_control] DEFAULT ((0)) FOR [has_process_control];
 ALTER TABLE [mst].[t_mst_item_qc_profile] ADD CONSTRAINT [DF_t_mst_item_qc_profile_requires_bulk_link] DEFAULT ((1)) FOR [requires_bulk_link];
 ALTER TABLE [mst].[t_mst_item_qc_profile] ADD CONSTRAINT [DF_t_mst_item_qc_profile_create_date] DEFAULT (getdate()) FOR [create_date];
+ALTER TABLE [mst].[t_mst_item_qc_profile] SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [mst].[t_mst_item_qc_profile_history], DATA_CONSISTENCY_CHECK = ON));
+EXEC sp_rename N'mst.t_mst_item_qc_profile_history.ix_t_mst_item_qc_profile_history', N'IX_t_mst_item_qc_profile_history_period', N'INDEX';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'History of mst.t_mst_item_qc_profile (system-versioned, read-only)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile_history';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'QC attributes of an item (1:1 with item; legacy t_wms_item_rm QC columns)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Supplier COA must be reviewed (legacy coa)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'requires_coa';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Lab analysis required (legacy analysis_result)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'requires_analysis';
@@ -2965,14 +2977,21 @@ CREATE TABLE [mst].[t_mst_location] (
     [update_by] nvarchar(40) NULL,
     [update_date] datetime NULL,
     [rowversion] rowversion NOT NULL,
+    [valid_from] datetime2(3) GENERATED ALWAYS AS ROW START HIDDEN NOT NULL,
+    [valid_to] datetime2(3) GENERATED ALWAYS AS ROW END HIDDEN NOT NULL,
+    PERIOD FOR SYSTEM_TIME ([valid_from], [valid_to]),
     CONSTRAINT [PK_t_mst_location] PRIMARY KEY CLUSTERED ([location_id])
 );
 GO
 ALTER TABLE [mst].[t_mst_location] ADD CONSTRAINT [CK_t_mst_location_location_type] CHECK ([location_type] IN ('WH', 'BUILDING', 'LINE', 'AREA', 'POINT', 'STORE'));
+ALTER TABLE [mst].[t_mst_location] ADD CONSTRAINT [CK_t_mst_location_flow_code] CHECK ([flow_code] IN ('RM', 'PM', 'JP', 'JP(FG)', 'BULK', 'FG'));
 ALTER TABLE [mst].[t_mst_location] ADD CONSTRAINT [DF_t_mst_location_is_active] DEFAULT ((1)) FOR [is_active];
 ALTER TABLE [mst].[t_mst_location] ADD CONSTRAINT [DF_t_mst_location_create_date] DEFAULT (getdate()) FOR [create_date];
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_mst_location_type_code] ON [mst].[t_mst_location] ([location_type], [location_code]);
 CREATE NONCLUSTERED INDEX [IX_t_mst_location_parent] ON [mst].[t_mst_location] ([parent_location_id]);
+ALTER TABLE [mst].[t_mst_location] SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [mst].[t_mst_location_history], DATA_CONSISTENCY_CHECK = ON));
+EXEC sp_rename N'mst.t_mst_location_history.ix_t_mst_location_history', N'IX_t_mst_location_history_period', N'INDEX';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'History of mst.t_mst_location (system-versioned, read-only)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_location_history';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Warehouse / building / line / area / sampling point hierarchy (t_wms_wh, t_st_building, t_sw_building, t_nc_building, t_wms_wh_item_line, t_inv_location)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_location';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_location', @level2type=N'COLUMN', @level2name=N'location_id';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Legacy wh_id semantics (RM / PM / JP / JP(FG) / BULK / FG): drives scan mode and auto rules', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_location', @level2type=N'COLUMN', @level2name=N'flow_code';

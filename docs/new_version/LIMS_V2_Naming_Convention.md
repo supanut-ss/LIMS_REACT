@@ -28,8 +28,9 @@
 | Log table | `t_<module>_<what>_log` | `wcs.t_wcs_interface_log`, `wcs.t_wcs_operation_log` | `wf.t_wf_action_log`, `intg.t_intg_message_log` |
 | Archive | same table name in schema `arc` | `arc.t_wcs_sort_event` | `arc.t_wf_action_log` (when retention is defined) |
 | View | `v_<module>_<name>` | `v_inv_inbound_detail`, `v_com_user` | `v_lab_queue_test`, `v_lab_form_mic_tpc` |
-| Stored procedure | `usp_<module>_<verb>_<object>` | `usp_sort_scan`, `usp_noti_insert` | `usp_lab_rollup_receipt` |
+| Stored procedure | `usp_<module>_<object>_<verb>` (as section 4a) | `usp_sort_scan`, `usp_noti_insert` | `lab.usp_lab_queue_get`, `mst.usp_mst_running_next` |
 | Function | `fn_<name>` / `usf_<name>` | `fn_get_user_menu_permission` | `fn_lab_period_key` |
+| History (temporal) | `<table>_history`, same schema; clustered index `IX_<history>_period` | - | `mst.t_mst_item_history` |
 | Sequence | `<schema>.seq_<entity>_id` for transaction keys | `wcs.seq_sort_event_id` | `lab.seq_receipt_id`, `wf.seq_action_log_id` |
 | Primary key column | `<entity>_id` | `chute_id`, `part_id` | `receipt_id`, `test_id` |
 | PK type | `bigint` + sequence default for transactions; `int`/`smallint IDENTITY` for masters | both used in WCS | 24 sequence keys, 19 identity masters, 15 natural/composite keys (link and counter tables) |

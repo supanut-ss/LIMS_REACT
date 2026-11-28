@@ -1,0 +1,126 @@
+/* 060_sec_resource_mst.sql - TH/EN labels of the master data tables and views (idempotent).
+   Rule (alignment doc): resource_group = table / view name, resource_name = column name, platform WEB.
+   Labels are defined once per column name in @label and applied to every visible column of the objects in
+   @object (hidden period columns and rowversion are skipped). A column without a label stops the seed, so a
+   new column cannot reach a screen without its TH/EN text. */
+SET NOCOUNT ON;
+
+DECLARE @app_id int = (SELECT app_id FROM sec.t_com_application WHERE application_name = N'LIMS');
+IF @app_id IS NULL BEGIN RAISERROR(N'LIMS application row missing - run 010_sec_application.sql first', 16, 1); RETURN; END
+
+DECLARE @object TABLE (object_name nvarchar(300) PRIMARY KEY);
+INSERT @object VALUES
+    (N'mst.t_mst_uom'), (N'mst.t_mst_partner'), (N'mst.t_mst_item'), (N'mst.v_mst_item'), (N'mst.t_mst_item_qc_profile'),
+    (N'mst.t_mst_item_partner'), (N'mst.t_mst_item_relation'), (N'mst.t_mst_location'), (N'mst.t_mst_equipment'),
+    (N'mst.t_mst_user_profile'), (N'mst.t_mst_user_location'), (N'mst.v_mst_user_location_scope'), (N'mst.t_com_config');
+
+DECLARE @label TABLE (column_name sysname PRIMARY KEY, en nvarchar(200) NOT NULL, th nvarchar(200) NOT NULL);
+INSERT @label VALUES
+    -- common
+    (N'is_active',            N'Active',                  N'ใช้งาน'),
+    (N'create_by',            N'Created By',              N'ผู้สร้าง'),
+    (N'create_date',          N'Created Date',            N'วันที่สร้าง'),
+    (N'update_by',            N'Updated By',              N'ผู้แก้ไข'),
+    (N'update_date',          N'Updated Date',            N'วันที่แก้ไข'),
+    (N'legacy_id',            N'Legacy ID',               N'รหัสระบบเดิม'),
+    (N'description',          N'Description',             N'คำอธิบาย'),
+    -- uom
+    (N'uom_id',               N'UOM ID',                  N'รหัสหน่วย'),
+    (N'uom_code',             N'UOM Code',                N'รหัสหน่วยนับ'),
+    (N'uom_name',             N'UOM Name',                N'ชื่อหน่วยนับ'),
+    (N'uom_class',            N'UOM Class',               N'ประเภทหน่วย'),
+    -- partner
+    (N'partner_id',           N'Partner',                 N'คู่ค้า'),
+    (N'partner_type',         N'Partner Type',            N'ประเภทคู่ค้า'),
+    (N'partner_code',         N'Partner Code',            N'รหัสคู่ค้า'),
+    (N'partner_name',         N'Partner Name',            N'ชื่อคู่ค้า'),
+    (N'parent_partner_id',    N'Parent Partner',          N'คู่ค้าหลัก'),
+    (N'address',              N'Address',                 N'ที่อยู่'),
+    (N'country_code',         N'Country',                 N'ประเทศ'),
+    (N'phone',                N'Phone',                   N'โทรศัพท์'),
+    (N'email',                N'Email',                   N'อีเมล'),
+    (N'contact',              N'Contact',                 N'ผู้ติดต่อ'),
+    -- item
+    (N'item_id',              N'Item',                    N'สินค้า'),
+    (N'item_number',          N'Item Number',             N'รหัสสินค้า'),
+    (N'item_name',            N'Item Name',               N'ชื่อสินค้า'),
+    (N'item_alias',           N'Item Alias',              N'ชื่อเรียกอื่น'),
+    (N'item_type',            N'Item Type',               N'ประเภทสินค้า'),
+    (N'category_code',        N'Category',                N'หมวดหมู่'),
+    (N'category_name',        N'Category Name',           N'ชื่อหมวดหมู่'),
+    (N'base_uom_id',          N'Base UOM',                N'หน่วยนับหลัก'),
+    (N'base_uom_code',        N'Base UOM',                N'หน่วยนับหลัก'),
+    (N'shelf_life_days',      N'Shelf Life (days)',       N'อายุการเก็บ (วัน)'),
+    (N'has_qc_profile',       N'Has QC Profile',          N'มีข้อมูล QC'),
+    -- QC profile
+    (N'requires_coa',         N'Requires COA',            N'ต้องตรวจ COA'),
+    (N'requires_analysis',    N'Requires Analysis',       N'ต้องวิเคราะห์'),
+    (N'coa_format_code',      N'COA Format',              N'รูปแบบ COA'),
+    (N'is_allergen',          N'Allergen',                N'สารก่อภูมิแพ้'),
+    (N'contains_text',        N'Contains',                N'มีส่วนประกอบของ'),
+    (N'may_contain_text',     N'May Contain',             N'อาจมีส่วนประกอบของ'),
+    (N'risk_level',           N'Risk Level',              N'ระดับความเสี่ยง'),
+    (N'is_fresh_food',        N'Fresh Food',              N'อาหารสด'),
+    (N'is_qc_receive_only',   N'QC Receive Only',         N'QC รับอย่างเดียว'),
+    (N'is_result_only',       N'Result Only',             N'บันทึกผลอย่างเดียว'),
+    (N'has_process_control',  N'Process Control',         N'มี Process Control'),
+    (N'requires_bulk_link',   N'Requires Bulk Lot',       N'ต้องอ้างอิง Lot Bulk'),
+    -- relation
+    (N'parent_item_id',       N'Parent Item',             N'สินค้าหลัก'),
+    (N'child_item_id',        N'Child Item',              N'สินค้าย่อย'),
+    (N'relation_type',        N'Relation Type',           N'ประเภทความสัมพันธ์'),
+    (N'qty_per',              N'Quantity Per',            N'ปริมาณต่อหน่วย'),
+    -- location
+    (N'location_id',          N'Location',                N'สถานที่'),
+    (N'parent_location_id',   N'Parent Location',         N'สถานที่หลัก'),
+    (N'location_type',        N'Location Type',           N'ประเภทสถานที่'),
+    (N'location_code',        N'Location Code',           N'รหัสสถานที่'),
+    (N'location_name',        N'Location Name',           N'ชื่อสถานที่'),
+    (N'flow_code',            N'Flow',                    N'กระบวนการ'),
+    (N'scope_location_id',    N'Mapped Location',         N'สถานที่ที่กำหนดสิทธิ์'),
+    -- equipment
+    (N'equipment_id',         N'Equipment',               N'อุปกรณ์'),
+    (N'equipment_code',       N'Equipment Code',          N'รหัสอุปกรณ์'),
+    (N'equipment_name',       N'Equipment Name',          N'ชื่ออุปกรณ์'),
+    (N'equipment_type',       N'Equipment Type',          N'ประเภทอุปกรณ์'),
+    (N'serial_number',        N'Serial Number',           N'หมายเลขเครื่อง'),
+    -- user profile
+    (N'user_id',              N'User',                    N'ผู้ใช้งาน'),
+    (N'full_name_th',         N'Full Name (TH)',          N'ชื่อ-นามสกุล (ไทย)'),
+    (N'position',             N'Position',                N'ตำแหน่ง'),
+    (N'division',             N'Division',                N'ฝ่าย'),
+    (N'signature_attachment_id', N'Signature',            N'ลายเซ็น'),
+    (N'is_supervisor',        N'Supervisor',              N'หัวหน้างาน'),
+    (N'is_section_manager',   N'Section Manager',         N'ผู้จัดการแผนก'),
+    (N'is_qmr',               N'QMR',                     N'QMR'),
+    -- config
+    (N'config_key',           N'Key',                     N'คีย์'),
+    (N'config_value',         N'Value',                   N'ค่า');
+
+DECLARE @wanted TABLE (resource_group nvarchar(50), resource_name nvarchar(50), PRIMARY KEY (resource_group, resource_name));
+INSERT @wanted
+SELECT OBJECT_NAME(c.object_id), c.name
+FROM @object o
+JOIN sys.columns c ON c.object_id = OBJECT_ID(o.object_name)
+WHERE c.is_hidden = 0 AND TYPE_NAME(c.system_type_id) <> 'timestamp';
+
+IF EXISTS (SELECT 1 FROM @object WHERE OBJECT_ID(object_name) IS NULL)
+BEGIN RAISERROR(N'060_sec_resource_mst: an object in @object does not exist', 16, 1); RETURN; END
+
+DECLARE @missing nvarchar(max) =
+    (SELECT STRING_AGG(w.resource_group + N'.' + w.resource_name, N', ')
+     FROM @wanted w WHERE NOT EXISTS (SELECT 1 FROM @label l WHERE l.column_name = w.resource_name));
+IF @missing IS NOT NULL
+BEGIN RAISERROR(N'060_sec_resource_mst: no label for %s', 16, 1, @missing); RETURN; END
+
+MERGE sec.t_com_resource AS t
+USING (
+    SELECT w.resource_group, w.resource_name, l.en, l.th
+    FROM @wanted w JOIN @label l ON l.column_name = w.resource_name
+) AS s
+   ON t.app_id = @app_id AND t.platform = 'WEB' AND t.resource_group = s.resource_group AND t.resource_name = s.resource_name
+WHEN MATCHED AND (ISNULL(t.resource_en, N'') <> s.en OR ISNULL(t.resource_th, N'') <> s.th OR t.is_active = 0) THEN
+    UPDATE SET resource_en = s.en, resource_th = s.th, is_active = 1
+WHEN NOT MATCHED THEN
+    INSERT (app_id, platform, resource_group, resource_name, resource_en, resource_th, is_active, micro_service_name, create_by)
+    VALUES (@app_id, 'WEB', s.resource_group, s.resource_name, s.en, s.th, 1, 'LIMS', N'seed');
