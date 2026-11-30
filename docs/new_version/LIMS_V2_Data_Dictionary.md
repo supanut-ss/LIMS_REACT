@@ -656,8 +656,9 @@ Ordered steps; permission = sec menu (menu_id) of the screen that performs the s
 | step_seq | tinyint | N |  |  |
 | step_code | varchar(30) | N |  |  |
 | step_name | nvarchar(100) | N |  |  |
-| menu_id | int | Y |  | sec.t_com_menu.menu_id - user group needs is_edit_view on this menu to act |
-| is_final | bit | N | DF ((0)) |  |
+| menu_id | int | Y |  | sec.t_com_menu.menu_id - user group needs is_edit_view on this menu to act (NULL for system / final steps) |
+| is_system | bit | N | DF ((0)) | Moved by the system (roll-up, auto rule); no user acts on it, so no menu |
+| is_final | bit | N | DF ((0)) | Terminal step: no outgoing transition |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
 | create_date | datetime | N | DF (getdate()) | Created date/time (server) |
 | update_by | nvarchar(40) | Y |  | User ID of the last modifier |
@@ -674,10 +675,10 @@ Allowed actions = state machine (from step + action -> to step)
 |---|---|:-:|---|---|
 | transition_id | int IDENTITY(1,1) | N | PK | Primary key |
 | workflow_id | smallint | N | FK → `wf.t_wf_workflow` |  |
-| from_step_id | int | Y | FK → `wf.t_wf_workflow_step` |  |
-| action_code | varchar(20) | N |  | SUBMIT / PASS / NOT_PASS / RECHECK / DELETE / APPROVE / QUARANTINE |
-| to_step_id | int | Y | FK → `wf.t_wf_workflow_step` |  |
-| guard_code | varchar(50) | Y |  | Named rule in the API, e.g. ALL_TESTS_CLOSED, REMARK_REQUIRED |
+| from_step_id | int | Y | FK → `wf.t_wf_workflow_step` | NULL = entry action that creates the entity at to_step_id |
+| action_code | varchar(20) | N |  | combobox WF_ACTION: CREATE / SUBMIT / PASS / NOT_PASS / RECHECK / DELETE / APPROVE / QUARANTINE ... |
+| to_step_id | int | N | FK → `wf.t_wf_workflow_step` | Step after the action (a final step ends the workflow) |
+| guard_code | varchar(50) | Y |  | Named rule in the API (combobox WF_GUARD), e.g. REMARK_REQUIRED, DIFFERENT_USER_PREV_STEP |
 | requires_esign | bit | N | DF ((0)) |  |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
 | create_date | datetime | N | DF (getdate()) | Created date/time (server) |
@@ -698,7 +699,8 @@ Immutable business audit trail (13 legacy log tables + step column groups)
 | entity_type | varchar(30) | N |  |  |
 | entity_id | bigint | N |  |  |
 | root_receipt_id | bigint | Y |  | Lot key: whole lot history in one seek |
-| step_id | int | Y | FK → `wf.t_wf_workflow_step` |  |
+| step_id | int | Y | FK → `wf.t_wf_workflow_step` | Step the action was taken at (NULL for an entry action) |
+| to_step_id | int | Y | FK → `wf.t_wf_workflow_step` | Step after the action (as executed, independent of later definition changes) |
 | action_code | varchar(20) | N |  |  |
 | action_result | varchar(20) | Y |  |  |
 | result_value | nvarchar(100) | Y |  |  |

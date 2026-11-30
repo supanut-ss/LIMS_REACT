@@ -52,14 +52,15 @@ Login: `POST http://localhost:5290/v1/api/login` with `application_license`, `us
 | `functions/<schema>/` | `fn_<name>.sql` | `CREATE OR ALTER` |
 | `views/<schema>/` | `v_<module>_<name>.sql` | `CREATE OR ALTER`; expose the key column for `bsKeyId`; no `SELECT *` |
 | `procedures/<schema>/` | `usp_<module>_<object>_<verb>.sql` | `CREATE OR ALTER`; grid SPs follow the enhanced SP contract. Running numbers: `mst.usp_mst_running_next`, definition = `mst.t_com_config` key `RUNNING.<type>` (mask e.g. `RC{yyyy}{MM}{dd}{0000}`, reset period follows the date tokens) |
-| `seed/` | `NNN_<schema>_<what>.sql` | idempotent `MERGE` on natural keys; a second run changes 0 rows. `0xx` = `sec` (module menus `031`-`039` run before the grant file `040`; combobox `05x`; resources `06x`), `1xx` = `mst` |
+| `security/` | database roles (`010_app_role.sql`: `lims_app`, append-only action log) | idempotent; servers add the app user to the role (`ALTER ROLE lims_app ADD MEMBER ...`) |
+| `seed/` | `NNN_<schema>_<what>.sql` | idempotent `MERGE` on natural keys; a second run changes 0 rows. `0xx` = `sec` (module menus `031`-`039` run before the grant file `040`, which also holds the screen grants; combobox `05x`; resources `060`), `1xx` = `mst`, `2xx` = `wf` |
 | `testdata/<module>/` | demo / test data | DEV only, loaded with `-WithTestData` |
 | `tests/` | assertion scripts | `.sql`: `RAISERROR(..., 16, 1)` on failure, `PRINT 'PASS ...'` on success; `.ps1` (concurrency): gets `-Server -Database`, exit code 0 = pass |
 | `config/` | examples for local service configuration | no real secrets |
 | `scripts/` | `Reset-LimsLocalDb.ps1`, `Test-LimsDb.ps1`, `Set-LimsDevSecurity.ps1`, `New-LimsLocalGatewayConfig.ps1` | LocalDB / DEV only |
 | `.local/` | dev credentials, generated gateway config | git-ignored, never commit |
 
-Run order of `Reset-LimsLocalDb.ps1`: drop `LIMS2` → baseline → `functions` → `views` → `procedures` → `seed` → dev security → `testdata` (optional) → `tests`.
+Run order of `Reset-LimsLocalDb.ps1`: drop `LIMS2` → baseline → `functions` → `views` → `procedures` → `security` → `seed` → dev security → `testdata` (optional) → `tests`.
 Inside a folder files run in path order, so prefix a number (`010_`, `020_`) when one file depends on another.
 
 ## Optional modules

@@ -1,4 +1,5 @@
-/* 060_sec_resource_mst.sql - TH/EN labels of the master data tables and views (idempotent).
+/* 060_sec_resource.sql - TH/EN labels of the LIMS tables and views shown on screens (idempotent).
+   Each module phase adds its objects to @object and the labels of its new column names to @label.
    Rule (alignment doc): resource_group = table / view name, resource_name = column name, platform WEB.
    Labels are defined once per column name in @label and applied to every visible column of the objects in
    @object (hidden period columns and rowversion are skipped). A column without a label stops the seed, so a
@@ -12,7 +13,9 @@ DECLARE @object TABLE (object_name nvarchar(300) PRIMARY KEY);
 INSERT @object VALUES
     (N'mst.t_mst_uom'), (N'mst.t_mst_partner'), (N'mst.t_mst_item'), (N'mst.v_mst_item'), (N'mst.t_mst_item_qc_profile'),
     (N'mst.t_mst_item_partner'), (N'mst.t_mst_item_relation'), (N'mst.t_mst_location'), (N'mst.t_mst_equipment'),
-    (N'mst.t_mst_user_profile'), (N'mst.t_mst_user_location'), (N'mst.v_mst_user_location_scope'), (N'mst.t_com_config');
+    (N'mst.t_mst_user_profile'), (N'mst.t_mst_user_location'), (N'mst.v_mst_user_location_scope'), (N'mst.t_com_config'),
+    -- phase 3
+    (N'wf.t_wf_workflow'), (N'wf.t_wf_workflow_step'), (N'wf.t_wf_transition'), (N'wf.v_wf_definition'), (N'wf.v_wf_lot_history');
 
 DECLARE @label TABLE (column_name sysname PRIMARY KEY, en nvarchar(200) NOT NULL, th nvarchar(200) NOT NULL);
 INSERT @label VALUES
@@ -95,7 +98,49 @@ INSERT @label VALUES
     (N'is_qmr',               N'QMR',                     N'QMR'),
     -- config
     (N'config_key',           N'Key',                     N'คีย์'),
-    (N'config_value',         N'Value',                   N'ค่า');
+    (N'config_value',         N'Value',                   N'ค่า'),
+    -- workflow (phase 3)
+    (N'workflow_id',          N'Workflow',                N'เวิร์กโฟลว์'),
+    (N'workflow_code',        N'Workflow Code',           N'รหัสเวิร์กโฟลว์'),
+    (N'workflow_name',        N'Workflow Name',           N'ชื่อเวิร์กโฟลว์'),
+    (N'workflow_is_active',   N'Workflow Active',         N'เวิร์กโฟลว์ใช้งาน'),
+    (N'entity_type',          N'Entity Type',             N'ประเภทเอกสาร'),
+    (N'entity_id',            N'Entity ID',               N'รหัสเอกสาร'),
+    (N'step_id',              N'Step',                    N'ขั้นตอน'),
+    (N'step_seq',             N'Step No.',                N'ลำดับขั้นตอน'),
+    (N'step_code',            N'Step Code',               N'รหัสขั้นตอน'),
+    (N'step_name',            N'Step Name',               N'ชื่อขั้นตอน'),
+    (N'menu_id',              N'Screen',                  N'หน้าจอ'),
+    (N'menu_name',            N'Screen Name',             N'ชื่อหน้าจอ'),
+    (N'menu_process',         N'Screen Route',            N'เส้นทางหน้าจอ'),
+    (N'is_system',            N'System Step',             N'ขั้นตอนอัตโนมัติ'),
+    (N'is_final',             N'Final Step',              N'ขั้นตอนสุดท้าย'),
+    (N'transition_id',        N'Transition',              N'การเปลี่ยนขั้นตอน'),
+    (N'from_step_id',         N'From Step',               N'จากขั้นตอน'),
+    (N'from_step_seq',        N'From Step No.',           N'ลำดับขั้นตอนต้นทาง'),
+    (N'from_step_code',       N'From Step Code',          N'รหัสขั้นตอนต้นทาง'),
+    (N'from_step_name',       N'From Step Name',          N'ชื่อขั้นตอนต้นทาง'),
+    (N'to_step_id',           N'To Step',                 N'ไปยังขั้นตอน'),
+    (N'to_step_seq',          N'To Step No.',             N'ลำดับขั้นตอนปลายทาง'),
+    (N'to_step_code',         N'To Step Code',            N'รหัสขั้นตอนปลายทาง'),
+    (N'to_step_name',         N'To Step Name',            N'ชื่อขั้นตอนปลายทาง'),
+    (N'to_step_is_final',     N'Ends Workflow',           N'จบเวิร์กโฟลว์'),
+    (N'action_code',          N'Action',                  N'การดำเนินการ'),
+    (N'guard_code',           N'Guard Rule',              N'เงื่อนไขตรวจสอบ'),
+    (N'requires_esign',       N'E-signature',             N'ต้องลงนามอิเล็กทรอนิกส์'),
+    (N'is_entry',             N'Entry Action',            N'การดำเนินการเริ่มต้น'),
+    (N'action_log_id',        N'Log ID',                  N'รหัสประวัติ'),
+    (N'root_receipt_id',      N'Lot Receipt',             N'ใบรับของล็อต'),
+    (N'receipt_number',       N'Receipt Number',          N'เลขที่ใบรับ'),
+    (N'lot_number',           N'Lot Number',              N'หมายเลขล็อต'),
+    (N'action_date',          N'Action Date',             N'วันที่ดำเนินการ'),
+    (N'action_result',        N'Result',                  N'ผลการดำเนินการ'),
+    (N'result_value',         N'Result Value',            N'ค่าผล'),
+    (N'remark',               N'Remark',                  N'หมายเหตุ'),
+    (N'action_by',            N'Action By',               N'ผู้ดำเนินการ'),
+    (N'action_by_name',       N'Action By Name',          N'ชื่อผู้ดำเนินการ'),
+    (N'is_esigned',           N'E-signed',                N'ลงนามแล้ว'),
+    (N'esign_attachment_id',  N'E-signature',             N'ลายเซ็นอิเล็กทรอนิกส์');
 
 DECLARE @wanted TABLE (resource_group nvarchar(50), resource_name nvarchar(50), PRIMARY KEY (resource_group, resource_name));
 INSERT @wanted
@@ -105,13 +150,13 @@ JOIN sys.columns c ON c.object_id = OBJECT_ID(o.object_name)
 WHERE c.is_hidden = 0 AND TYPE_NAME(c.system_type_id) <> 'timestamp';
 
 IF EXISTS (SELECT 1 FROM @object WHERE OBJECT_ID(object_name) IS NULL)
-BEGIN RAISERROR(N'060_sec_resource_mst: an object in @object does not exist', 16, 1); RETURN; END
+BEGIN RAISERROR(N'060_sec_resource: an object in @object does not exist', 16, 1); RETURN; END
 
 DECLARE @missing nvarchar(max) =
     (SELECT STRING_AGG(w.resource_group + N'.' + w.resource_name, N', ')
      FROM @wanted w WHERE NOT EXISTS (SELECT 1 FROM @label l WHERE l.column_name = w.resource_name));
 IF @missing IS NOT NULL
-BEGIN RAISERROR(N'060_sec_resource_mst: no label for %s', 16, 1, @missing); RETURN; END
+BEGIN RAISERROR(N'060_sec_resource: no label for %s', 16, 1, @missing); RETURN; END
 
 MERGE sec.t_com_resource AS t
 USING (
