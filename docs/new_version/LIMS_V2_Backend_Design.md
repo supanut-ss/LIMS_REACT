@@ -3,7 +3,7 @@
 > Status: design draft for review · 2026-11-25, naming + sec revision 2026-11-28
 > Target stack: **ASP.NET Core Web API on .NET** (same major version as BS-Platform services, currently .NET 9; .NET 10 LTS when the platform moves), **EF Core**, **SQL Server 2019+**, **React** frontend (out of scope here - this document defines everything the frontend will call). Runs as a BS-Platform service behind the Ocelot gateway; authentication by **BS-API-Secure** on schema `sec`.
 > Based on: the legacy system's real behaviour as read from source (`LIMS_AJT_NK/WMS_NEW.Access`, `InterfaceLabX`, DB views/SPs on `LIMS_NK`).
-> Companion files: [LIMS_V2_Database_Create.sql](LIMS_V2_Database_Create.sql) (create script: 58 LIMS tables + 20 `sec` tables, verified in a scratch LocalDB) · [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md) (rules taken from WCS on `.44`, sec reuse) · [LIMS_V2_BS_Platform_Alignment.md](LIMS_V2_BS_Platform_Alignment.md) (how LIMS plugs into BS-Platform: DynamicController vs LIMS commands, Jasper, Notification, Import) · [LIMS_V2_Data_Dictionary.md](LIMS_V2_Data_Dictionary.md) · [LIMS_NK_Normalization_Tuning_Analysis.md](LIMS_NK_Normalization_Tuning_Analysis.md) · [LIMS_NK_Schema_Reference.md](LIMS_NK_Schema_Reference.md) (legacy schema).
+> Companion files: [LIMS_V2_Database_Create.sql](LIMS_V2_Database_Create.sql) (create script, core modules: 40 LIMS tables + 20 `sec` tables, verified in a scratch LocalDB; optional modules generated later) · [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md) (rules taken from WCS on `.44`, sec reuse) · [LIMS_V2_BS_Platform_Alignment.md](LIMS_V2_BS_Platform_Alignment.md) (how LIMS plugs into BS-Platform: DynamicController vs LIMS commands, Jasper, Notification, Import) · [LIMS_V2_Data_Dictionary.md](LIMS_V2_Data_Dictionary.md) · [LIMS_NK_Normalization_Tuning_Analysis.md](LIMS_NK_Normalization_Tuning_Analysis.md) · [LIMS_NK_Schema_Reference.md](LIMS_NK_Schema_Reference.md) (legacy schema).
 
 ---
 
@@ -151,7 +151,7 @@ Every arrow writes one row into `t_lims_transaction` (strings for `transaction_t
 
 ## 4. Target data model
 
-Create script: [LIMS_V2_Database_Create.sql](LIMS_V2_Database_Create.sql) - **78 tables = 58 LIMS + 20 `sec`** (legacy 506 + Security DB), 102 FKs, 32 sequences. Naming follows WCS (`<schema>.t_<module>_<entity>`, `PK_/FK_/DF_/CK_/UX_/IX_<table>_...`) - see [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md). Created successfully in a scratch LocalDB database (not on any existing server).
+Create script: [LIMS_V2_Database_Create.sql](LIMS_V2_Database_Create.sql) - full design **78 tables = 58 LIMS + 20 `sec`** (legacy 506 + Security DB), 102 FKs, 32 sequences; the create script builds only the **core: 60 tables = 40 LIMS + 20 `sec`**, 68 FKs, 20 sequences - the 18 tables of optional modules (Special Test, NC incl. `wf.t_wf_step_condition`/`t_wf_approval_task`, IQC, Reserve sample, LabX/OCR) are generated with `--with Ox` when the module starts ([LIMS_V2_Implementation_Plan.md](LIMS_V2_Implementation_Plan.md) §4). Naming follows WCS (`<schema>.t_<module>_<entity>`, `PK_/FK_/DF_/CK_/UX_/IX_<table>_...`) - see [LIMS_V2_Naming_Convention.md](LIMS_V2_Naming_Convention.md). Created successfully in a scratch LocalDB database (not on any existing server).
 
 | Schema | Tables | Purpose |
 |---|---:|---|
