@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Drops the database (if it exists), runs the generated baseline create script, then every
-    script in functions, views, procedures, seed, (optionally) testdata, and finally the DB tests.
+    script in functions, views, procedures, security (roles), seed, (optionally) testdata, and finally the DB tests.
     Works only against a LocalDB instance so it can never drop a shared or production database.
 
 .EXAMPLE
@@ -79,7 +79,7 @@ Write-Host '- baseline (generated create script)'
 $out = Invoke-LimsSql -Arguments @('-d', 'master', '-i', $baseline, '-v', "DatabaseName=$Database") -Label 'baseline'
 $out | Where-Object { "$_" -like 'LIMS V2 database*' } | ForEach-Object { Write-Host "  $_" }
 
-foreach ($folder in @('functions', 'views', 'procedures', 'seed')) {
+foreach ($folder in @('functions', 'views', 'procedures', 'security', 'seed')) {
     $n = Invoke-SqlFolder -Folder $folder
     Write-Host ("- {0,-10} {1} file(s)" -f $folder, $n)
 }

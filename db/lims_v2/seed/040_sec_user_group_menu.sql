@@ -1,6 +1,8 @@
 /* 040_sec_user_group_menu.sql - menu permissions per group in sec.t_com_user_group_menu (idempotent).
    PROVISIONAL matrix (see 020_sec_user_group.sql). ADMIN gets every LIMS menu with all rights; the other groups
-   get view on the module headers they work in. Each module phase grants its screen menus. */
+   get view on the module headers they work in (and so on every screen under the header). @screen_grant gives finer
+   rights on single screens and wins over the header right - each module phase adds the screens its steps act on
+   (a workflow step needs is_edit_view on its menu). One MERGE, so a second run changes nothing. */
 SET NOCOUNT ON;
 
 DECLARE @app_id int = (SELECT app_id FROM sec.t_com_application WHERE application_name = N'LIMS');
@@ -31,6 +33,7 @@ FROM (VALUES
     (N'QA_COA',          N'RM / PM Inbound QC'),
     (N'QA_SUPERVISOR',   N'RM / PM Inbound QC'),
     (N'QMR',             N'RM / PM Inbound QC'), (N'QMR', N'Bulk / FG'), (N'QMR', N'Customer COA'),
+    (N'TESTER',          N'Laboratory'), (N'REVIEWER', N'Laboratory'), (N'QC_SUPERVISOR', N'Laboratory'),
     (N'SW_RECEIVER',     N'Swab / Waste Water'),
     (N'SW_SUPERVISOR',   N'Swab / Waste Water')
 ) v (g, mg);
@@ -41,14 +44,32 @@ SELECT name, N'Reports', 1, 0, 0, 0
 FROM sec.t_com_user_group
 WHERE app_id = @app_id AND name <> N'ADMIN';
 
-/* rights apply to the header and to every screen under it (the screens of later phases inherit the
-   header rights until that phase seeds its own, finer grants) */
-MERGE sec.t_com_user_group_menu AS t
-USING (
+/* screen grants (natural key: group + route). Phase 3: the step screens of workflow TEST_ANALYSIS */
+DECLARE @screen_grant TABLE (group_name nvarchar(50), process nvarchar(800), is_view bit, is_add bit, is_edit bit, is_delete bit,
+                             PRIMARY KEY (group_name, process));
+INSERT @screen_grant VALUES
+    (N'TESTER',        N'/lab/test/entry',   1, 0, 1, 0),
+    (N'REVIEWER',      N'/lab/test/review',  1, 0, 1, 0),
+    (N'QC_SUPERVISOR', N'/lab/test/approve', 1, 0, 1, 0);
+
+/* header rights apply to the header and to every screen under it; a screen grant replaces them for that screen */
+WITH header_rights AS (
     SELECT ug.user_group_id, m.menu_id, gr.is_view, gr.is_add, gr.is_edit, gr.is_delete
     FROM @grant gr
     JOIN sec.t_com_user_group ug ON ug.app_id = @app_id AND ug.name = gr.group_name
     JOIN sec.t_com_menu m ON m.app_id = @app_id AND m.platform = 'WEB' AND m.is_active = 1 AND m.menu_group = gr.menu_group
+), screen_rights AS (
+    SELECT ug.user_group_id, m.menu_id, sg.is_view, sg.is_add, sg.is_edit, sg.is_delete
+    FROM @screen_grant sg
+    JOIN sec.t_com_user_group ug ON ug.app_id = @app_id AND ug.name = sg.group_name
+    JOIN sec.t_com_menu m ON m.app_id = @app_id AND m.platform = 'WEB' AND m.is_active = 1 AND m.process = sg.process
+)
+MERGE sec.t_com_user_group_menu AS t
+USING (
+    SELECT user_group_id, menu_id, is_view, is_add, is_edit, is_delete FROM screen_rights
+    UNION ALL
+    SELECT h.user_group_id, h.menu_id, h.is_view, h.is_add, h.is_edit, h.is_delete FROM header_rights h
+    WHERE NOT EXISTS (SELECT 1 FROM screen_rights s WHERE s.user_group_id = h.user_group_id AND s.menu_id = h.menu_id)
 ) AS s
    ON t.user_group_id = s.user_group_id AND t.menu_id = s.menu_id
 WHEN MATCHED AND (t.is_view <> s.is_view OR t.is_add_view <> s.is_add OR t.is_edit_view <> s.is_edit OR t.is_delete_view <> s.is_delete) THEN

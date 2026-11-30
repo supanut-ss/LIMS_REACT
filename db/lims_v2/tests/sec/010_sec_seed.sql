@@ -25,9 +25,17 @@ WHERE ug.app_id = @app_id AND ug.name NOT IN (SELECT name FROM @groups);
 INSERT @fail (msg)
 SELECT CONCAT(N'duplicate group name: ', name) FROM sec.t_com_user_group WHERE app_id = @app_id GROUP BY name HAVING COUNT(*) > 1;
 
-/* ---- menu skeleton: 8 headers, unique, System has the platform admin screens */
-IF (SELECT COUNT(*) FROM sec.t_com_menu WHERE app_id = @app_id AND platform = 'WEB' AND parent_menu_id IS NULL AND is_active = 1) <> 8
-    INSERT @fail (msg) VALUES (N'expected 8 active menu headers');
+/* ---- menu headers (phase 1 skeleton + 'Laboratory' of phase 3), unique, System has the platform admin screens */
+DECLARE @headers TABLE (menu_group nvarchar(200) PRIMARY KEY);
+INSERT @headers VALUES (N'Master Data'), (N'Lab Configuration'), (N'RM / PM Inbound QC'), (N'Bulk / FG'), (N'Customer COA'),
+                       (N'Swab / Waste Water'), (N'Laboratory'), (N'Reports'), (N'System');
+INSERT @fail (msg)
+SELECT CONCAT(N'header missing: ', h.menu_group) FROM @headers h
+WHERE NOT EXISTS (SELECT 1 FROM sec.t_com_menu m WHERE m.app_id = @app_id AND m.platform = 'WEB' AND m.parent_menu_id IS NULL
+                  AND m.is_active = 1 AND m.menu_group = h.menu_group);
+INSERT @fail (msg)
+SELECT CONCAT(N'unexpected header: ', m.menu_group) FROM sec.t_com_menu m
+WHERE m.app_id = @app_id AND m.platform = 'WEB' AND m.parent_menu_id IS NULL AND m.menu_group NOT IN (SELECT menu_group FROM @headers);
 INSERT @fail (msg)
 SELECT CONCAT(N'duplicate header: ', menu_group) FROM sec.t_com_menu
 WHERE app_id = @app_id AND platform = 'WEB' AND parent_menu_id IS NULL GROUP BY menu_group HAVING COUNT(*) > 1;

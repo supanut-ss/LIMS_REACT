@@ -3693,6 +3693,7 @@ CREATE TABLE [wf].[t_wf_workflow_step] (
     [step_code] varchar(30) NOT NULL,
     [step_name] nvarchar(100) NOT NULL,
     [menu_id] int NULL,
+    [is_system] bit NOT NULL,
     [is_final] bit NOT NULL,
     [create_by] nvarchar(40) NOT NULL,
     [create_date] datetime NOT NULL,
@@ -3702,13 +3703,16 @@ CREATE TABLE [wf].[t_wf_workflow_step] (
     CONSTRAINT [PK_t_wf_workflow_step] PRIMARY KEY CLUSTERED ([step_id])
 );
 GO
+ALTER TABLE [wf].[t_wf_workflow_step] ADD CONSTRAINT [DF_t_wf_workflow_step_is_system] DEFAULT ((0)) FOR [is_system];
 ALTER TABLE [wf].[t_wf_workflow_step] ADD CONSTRAINT [DF_t_wf_workflow_step_is_final] DEFAULT ((0)) FOR [is_final];
 ALTER TABLE [wf].[t_wf_workflow_step] ADD CONSTRAINT [DF_t_wf_workflow_step_create_date] DEFAULT (getdate()) FOR [create_date];
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_wf_workflow_step_workflow_seq] ON [wf].[t_wf_workflow_step] ([workflow_id], [step_seq]);
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_wf_workflow_step_workflow_code] ON [wf].[t_wf_workflow_step] ([workflow_id], [step_code]);
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Ordered steps; permission = sec menu (menu_id) of the screen that performs the step', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'step_id';
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'sec.t_com_menu.menu_id - user group needs is_edit_view on this menu to act', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'menu_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'sec.t_com_menu.menu_id - user group needs is_edit_view on this menu to act (NULL for system / final steps)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'menu_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Moved by the system (roll-up, auto rule); no user acts on it, so no menu', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'is_system';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Terminal step: no outgoing transition', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'is_final';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'create_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the last modifier', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_workflow_step', @level2type=N'COLUMN', @level2name=N'update_by';
@@ -3722,7 +3726,7 @@ CREATE TABLE [wf].[t_wf_transition] (
     [workflow_id] smallint NOT NULL,
     [from_step_id] int NULL,
     [action_code] varchar(20) NOT NULL,
-    [to_step_id] int NULL,
+    [to_step_id] int NOT NULL,
     [guard_code] varchar(50) NULL,
     [requires_esign] bit NOT NULL,
     [create_by] nvarchar(40) NOT NULL,
@@ -3738,8 +3742,10 @@ ALTER TABLE [wf].[t_wf_transition] ADD CONSTRAINT [DF_t_wf_transition_create_dat
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_wf_transition_action] ON [wf].[t_wf_transition] ([workflow_id], [from_step_id], [action_code]);
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Allowed actions = state machine (from step + action -> to step)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'transition_id';
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'SUBMIT / PASS / NOT_PASS / RECHECK / DELETE / APPROVE / QUARANTINE', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'action_code';
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Named rule in the API, e.g. ALL_TESTS_CLOSED, REMARK_REQUIRED', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'guard_code';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'NULL = entry action that creates the entity at to_step_id', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'from_step_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'combobox WF_ACTION: CREATE / SUBMIT / PASS / NOT_PASS / RECHECK / DELETE / APPROVE / QUARANTINE ...', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'action_code';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Step after the action (a final step ends the workflow)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'to_step_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Named rule in the API (combobox WF_GUARD), e.g. REMARK_REQUIRED, DIFFERENT_USER_PREV_STEP', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'guard_code';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'create_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the last modifier', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_transition', @level2type=N'COLUMN', @level2name=N'update_by';
@@ -3755,6 +3761,7 @@ CREATE TABLE [wf].[t_wf_action_log] (
     [entity_id] bigint NOT NULL,
     [root_receipt_id] bigint NULL,
     [step_id] int NULL,
+    [to_step_id] int NULL,
     [action_code] varchar(20) NOT NULL,
     [action_result] varchar(20) NULL,
     [result_value] nvarchar(100) NULL,
@@ -3772,6 +3779,8 @@ CREATE NONCLUSTERED INDEX [IX_t_wf_action_log_lot] ON [wf].[t_wf_action_log] ([r
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Immutable business audit trail (13 legacy log tables + step column groups)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_action_log';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_action_log', @level2type=N'COLUMN', @level2name=N'action_log_id';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Lot key: whole lot history in one seek', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_action_log', @level2type=N'COLUMN', @level2name=N'root_receipt_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Step the action was taken at (NULL for an entry action)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_action_log', @level2type=N'COLUMN', @level2name=N'step_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Step after the action (as executed, independent of later definition changes)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_action_log', @level2type=N'COLUMN', @level2name=N'to_step_id';
 GO
 
 /* ---------- coa.t_coa_template : Customer COA template (t_lims_coa_parameter, _mapping, t_lims_coa_mapping_item, t_lims_coa_additional_master) */
@@ -4020,7 +4029,8 @@ ALTER TABLE [wf].[t_wf_workflow_step] ADD CONSTRAINT [FK_t_wf_workflow_step_t_wf
 ALTER TABLE [wf].[t_wf_transition] ADD CONSTRAINT [FK_t_wf_transition_t_wf_workflow] FOREIGN KEY ([workflow_id]) REFERENCES [wf].[t_wf_workflow] ([workflow_id]);
 ALTER TABLE [wf].[t_wf_transition] ADD CONSTRAINT [FK_t_wf_transition_t_wf_workflow_step_from] FOREIGN KEY ([from_step_id]) REFERENCES [wf].[t_wf_workflow_step] ([step_id]);
 ALTER TABLE [wf].[t_wf_transition] ADD CONSTRAINT [FK_t_wf_transition_t_wf_workflow_step_to] FOREIGN KEY ([to_step_id]) REFERENCES [wf].[t_wf_workflow_step] ([step_id]);
-ALTER TABLE [wf].[t_wf_action_log] ADD CONSTRAINT [FK_t_wf_action_log_t_wf_workflow_step] FOREIGN KEY ([step_id]) REFERENCES [wf].[t_wf_workflow_step] ([step_id]);
+ALTER TABLE [wf].[t_wf_action_log] ADD CONSTRAINT [FK_t_wf_action_log_t_wf_workflow_step_step] FOREIGN KEY ([step_id]) REFERENCES [wf].[t_wf_workflow_step] ([step_id]);
+ALTER TABLE [wf].[t_wf_action_log] ADD CONSTRAINT [FK_t_wf_action_log_t_wf_workflow_step_to_step] FOREIGN KEY ([to_step_id]) REFERENCES [wf].[t_wf_workflow_step] ([step_id]);
 ALTER TABLE [wf].[t_wf_action_log] ADD CONSTRAINT [FK_t_wf_action_log_t_com_attachment] FOREIGN KEY ([esign_attachment_id]) REFERENCES [mst].[t_com_attachment] ([attachment_id]);
 ALTER TABLE [coa].[t_coa_template] ADD CONSTRAINT [FK_t_coa_template_t_mst_partner] FOREIGN KEY ([customer_id]) REFERENCES [mst].[t_mst_partner] ([partner_id]);
 ALTER TABLE [coa].[t_coa_template_item] ADD CONSTRAINT [FK_t_coa_template_item_t_coa_template] FOREIGN KEY ([template_id]) REFERENCES [coa].[t_coa_template] ([template_id]);
