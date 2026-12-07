@@ -3420,6 +3420,7 @@ CREATE TABLE [lab].[t_lab_receipt] (
     [mfg_date] date NULL,
     [expiry_date] date NULL,
     [receive_date] date NOT NULL,
+    [receive_year] AS (CONVERT(smallint, YEAR([receive_date]))) PERSISTED,
     [seq_in_year] int NULL,
     [chk_appearance] bit NULL,
     [chk_contaminant] bit NULL,
@@ -3466,7 +3467,7 @@ ALTER TABLE [lab].[t_lab_receipt] ADD CONSTRAINT [DF_t_lab_receipt_receipt_statu
 ALTER TABLE [lab].[t_lab_receipt] ADD CONSTRAINT [CK_t_lab_receipt_receipt_status] CHECK ([receipt_status] IN ('OPEN', 'RELEASED', 'QUARANTINED', 'DELETED'));
 ALTER TABLE [lab].[t_lab_receipt] ADD CONSTRAINT [DF_t_lab_receipt_create_date] DEFAULT (getdate()) FOR [create_date];
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_lab_receipt_number] ON [lab].[t_lab_receipt] ([receipt_number]);
-CREATE UNIQUE NONCLUSTERED INDEX [UX_t_lab_receipt_fg_duplicate] ON [lab].[t_lab_receipt] ([item_id], [location_id], [lot_number], [equipment_id], [shift_code], [receive_date]) WHERE stage_code = 'FG' AND receipt_status <> 'DELETED';
+CREATE UNIQUE NONCLUSTERED INDEX [UX_t_lab_receipt_fg_duplicate] ON [lab].[t_lab_receipt] ([item_id], [location_id], [lot_number], [equipment_id], [shift_code], [receive_year]) WHERE stage_code = 'FG' AND receipt_status <> 'DELETED';
 CREATE NONCLUSTERED INDEX [IX_t_lab_receipt_item_lot] ON [lab].[t_lab_receipt] ([item_id], [lot_number]) INCLUDE ([stage_code], [receipt_status], [receive_date]);
 CREATE NONCLUSTERED INDEX [IX_t_lab_receipt_lot] ON [lab].[t_lab_receipt] ([lot_number]);
 CREATE NONCLUSTERED INDEX [IX_t_lab_receipt_queue] ON [lab].[t_lab_receipt] ([stage_code], [current_step_id], [location_id], [receive_date]) INCLUDE ([item_id], [lot_number]) WHERE receipt_status = 'OPEN';
@@ -3482,6 +3483,7 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Packing machin
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'FG -> bulk lot', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_receipt', @level2type=N'COLUMN', @level2name=N'parent_receipt_id';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'JP external refer lot (BR-04)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_receipt', @level2type=N'COLUMN', @level2name=N'refer_receipt_id';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Legacy nvarchar(8) ''yyyyMMdd''', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_receipt', @level2type=N'COLUMN', @level2name=N'expiry_date';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Computed: year of receive_date (FG duplicate rule BR-08)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_receipt', @level2type=N'COLUMN', @level2name=N'receive_year';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Lot sequence in year and scope (1/5L, 1/10L, 1/30L)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_receipt', @level2type=N'COLUMN', @level2name=N'seq_in_year';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_receipt', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_receipt', @level2type=N'COLUMN', @level2name=N'create_date';
@@ -3951,6 +3953,7 @@ CREATE TABLE [intg].[t_intg_outbox] (
     [outbox_id] bigint NOT NULL,
     [event_type] varchar(50) NOT NULL,
     [aggregate_id] bigint NOT NULL,
+    [idempotency_key] varchar(100) NOT NULL,
     [payload_json] nvarchar(max) NOT NULL,
     [outbox_status] varchar(10) NOT NULL,
     [attempts] tinyint NOT NULL,
@@ -3968,9 +3971,12 @@ ALTER TABLE [intg].[t_intg_outbox] ADD CONSTRAINT [CK_t_intg_outbox_outbox_statu
 ALTER TABLE [intg].[t_intg_outbox] ADD CONSTRAINT [DF_t_intg_outbox_attempts] DEFAULT ((0)) FOR [attempts];
 ALTER TABLE [intg].[t_intg_outbox] ADD CONSTRAINT [DF_t_intg_outbox_next_attempt_date] DEFAULT (getdate()) FOR [next_attempt_date];
 ALTER TABLE [intg].[t_intg_outbox] ADD CONSTRAINT [DF_t_intg_outbox_create_date] DEFAULT (getdate()) FOR [create_date];
+CREATE UNIQUE NONCLUSTERED INDEX [UX_t_intg_outbox_idempotency] ON [intg].[t_intg_outbox] ([idempotency_key]);
 CREATE NONCLUSTERED INDEX [IX_t_intg_outbox_due] ON [intg].[t_intg_outbox] ([next_attempt_date]) INCLUDE ([event_type], [aggregate_id]) WHERE outbox_status IN ('NEW', 'ERROR');
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Transactional outbox to WMS and other systems (t_lims_interface_fg_to_wms)', @level0type=N'SCHEMA', @level0name=N'intg', @level1type=N'TABLE', @level1name=N't_intg_outbox';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'intg', @level1type=N'TABLE', @level1name=N't_intg_outbox', @level2type=N'COLUMN', @level2name=N'outbox_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'combobox OUTBOX_EVENT: LOT_RELEASED / LOT_QUARANTINED / FG_TO_WMS ...', @level0type=N'SCHEMA', @level0name=N'intg', @level1type=N'TABLE', @level1name=N't_intg_outbox', @level2type=N'COLUMN', @level2name=N'event_type';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'One row per business fact, e.g. FG_TO_WMS:{receipt_id}:{decision action_log_id}; also sent to the receiver', @level0type=N'SCHEMA', @level0name=N'intg', @level1type=N'TABLE', @level1name=N't_intg_outbox', @level2type=N'COLUMN', @level2name=N'idempotency_key';
 GO
 
 /* ---------- rpt.t_rpt_daily_lab_summary : Pre-aggregated daily facts for dashboards (refreshed by background job) */

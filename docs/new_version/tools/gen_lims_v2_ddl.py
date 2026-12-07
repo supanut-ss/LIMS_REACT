@@ -256,6 +256,7 @@ T('lab', 'receipt', 'Received lot / sampling event, all stages (t_lims_inbound_r
     C('lot_number', 'nvarchar(50)', False), C('external_lot', 'nvarchar(50)'),
     C('qty_received', 'decimal(18,4)'), C('uom_id', 'smallint', fk='mst.t_mst_uom'),
     C('mfg_date', 'date'), C('expiry_date', 'date', desc="Legacy nvarchar(8) 'yyyyMMdd'"), C('receive_date', 'date', False),
+    C('receive_year', 'AS (CONVERT(smallint, YEAR([receive_date]))) PERSISTED', desc='Computed: year of receive_date (FG duplicate rule BR-08)'),
     C('seq_in_year', 'int', desc='Lot sequence in year and scope (1/5L, 1/10L, 1/30L)'),
     C('chk_appearance', 'bit'), C('chk_contaminant', 'bit'), C('chk_metal', 'bit'),
     C('requires_coa', 'bit', False, '((0))'), C('requires_analysis', 'bit', False, '((1))'),
@@ -270,7 +271,7 @@ T('lab', 'receipt', 'Received lot / sampling event, all stages (t_lims_inbound_r
     C('remark', 'nvarchar(500)'),
     C('legacy_id', 'uniqueidentifier'), C('legacy_table', 'varchar(60)')],
   ux=[('number', ['receipt_number'], None),
-      ('fg_duplicate', ['item_id', 'location_id', 'lot_number', 'equipment_id', 'shift_code', 'receive_date'], "stage_code = 'FG' AND receipt_status <> 'DELETED'")],
+      ('fg_duplicate', ['item_id', 'location_id', 'lot_number', 'equipment_id', 'shift_code', 'receive_year'], "stage_code = 'FG' AND receipt_status <> 'DELETED'")],
   ix=[('item_lot', ['item_id', 'lot_number'], ['stage_code', 'receipt_status', 'receive_date'], None),
       ('lot', ['lot_number'], None, None),
       ('queue', ['stage_code', 'current_step_id', 'location_id', 'receive_date'], ['item_id', 'lot_number'], "receipt_status = 'OPEN'"),
@@ -543,12 +544,15 @@ T('intg', 'inbox', 'Idempotent inbound messages (e.g. WMS receipt lines imported
     C('receipt_id', 'bigint', fk='lab.t_lab_receipt')], audit=CREATE_ONLY),
 T('intg', 'outbox', 'Transactional outbox to WMS and other systems (t_lims_interface_fg_to_wms)',
   ('seq', 'outbox_id', 'bigint'), [
-    C('event_type', 'varchar(50)', False), C('aggregate_id', 'bigint', False),
+    C('event_type', 'varchar(50)', False, desc='combobox OUTBOX_EVENT: LOT_RELEASED / LOT_QUARANTINED / FG_TO_WMS ...'),
+    C('aggregate_id', 'bigint', False),
+    C('idempotency_key', 'varchar(100)', False, desc='One row per business fact, e.g. FG_TO_WMS:{receipt_id}:{decision action_log_id}; also sent to the receiver'),
     C('payload_json', 'nvarchar(max)', False),
     C('outbox_status', 'varchar(10)', False, "('NEW')", check=IN('NEW', 'SENT', 'ERROR', 'DEAD')),
     C('attempts', 'tinyint', False, '((0))'), C('next_attempt_date', 'datetime', False, '(getdate())'),
     C('last_error', 'nvarchar(2000)'), C('sent_date', 'datetime')],
-  audit=CREATE_ONLY, ix=[('due', ['next_attempt_date'], ['event_type', 'aggregate_id'], "outbox_status IN ('NEW', 'ERROR')")]),
+  audit=CREATE_ONLY, ux=[('idempotency', ['idempotency_key'], None)],
+  ix=[('due', ['next_attempt_date'], ['event_type', 'aggregate_id'], "outbox_status IN ('NEW', 'ERROR')")]),
 T('intg', 'ocr_result', 'OCR result of a supplier COA (t_interface_lims_ocr_result)',
   ('seq', 'ocr_result_id', 'bigint'), [
     C('attachment_id', 'bigint', fk='mst.t_com_attachment'), C('receipt_id', 'bigint', fk='lab.t_lab_receipt'),
@@ -698,7 +702,10 @@ for t in TABLES:
     lines = []
     for c in cols:
         typ = c['typ']
-        lines.append(f"    [{c['name']}] {typ} {'NULL' if c['null'] else 'NOT NULL'}")
+        if typ.startswith('AS '):   # computed column
+            lines.append(f"    [{c['name']}] {typ}")
+        else:
+            lines.append(f"    [{c['name']}] {typ} {'NULL' if c['null'] else 'NOT NULL'}")
     if t['temporal']:
         lines.append("    [valid_from] datetime2(3) GENERATED ALWAYS AS ROW START HIDDEN NOT NULL")
         lines.append("    [valid_to] datetime2(3) GENERATED ALWAYS AS ROW END HIDDEN NOT NULL")

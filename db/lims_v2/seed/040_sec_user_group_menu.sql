@@ -61,7 +61,18 @@ INSERT @screen_grant VALUES
     (N'QC_SUPERVISOR', N'/rm/coa-qc-approve', 1, 0, 1, 0),
     (N'QA_COA',        N'/rm/coa-qa',         1, 0, 1, 0),
     (N'QA_SUPERVISOR', N'/rm/coa-qa-approve', 1, 0, 1, 0),
-    (N'QMR',           N'/rm/qmr',            1, 0, 1, 0);
+    (N'QMR',           N'/rm/qmr',            1, 0, 1, 0),
+    -- phase 6: Bulk / FG receipt steps and process control (PROVISIONAL: production enters / approves process control)
+    (N'PROD_RECEIVER',   N'/bulk/prod-receive',    1, 1, 1, 1),
+    (N'PROD_RECEIVER',   N'/fg/prod-receive',      1, 1, 1, 1),
+    (N'PROD_RECEIVER',   N'/prod/pc-test',         1, 0, 1, 0),
+    (N'PROD_SUPERVISOR', N'/bulk/prod-supervisor', 1, 0, 1, 1),
+    (N'PROD_SUPERVISOR', N'/fg/prod-supervisor',   1, 0, 1, 1),
+    (N'PROD_SUPERVISOR', N'/prod/pc-approval',     1, 0, 1, 0),
+    (N'QC_CENTER',       N'/bulk/qc-center',       1, 0, 1, 1),
+    (N'QC_CENTER',       N'/fg/qc-center',         1, 0, 1, 1),
+    (N'QMR',             N'/bulk/qmr',             1, 0, 1, 0),
+    (N'QMR',             N'/fg/qmr',               1, 0, 1, 0);
 
 /* header rights apply to the header and to every screen under it; a screen grant replaces them for that screen */
 WITH header_rights AS (

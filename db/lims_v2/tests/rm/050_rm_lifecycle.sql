@@ -147,8 +147,9 @@ IF NOT EXISTS (SELECT 1 FROM lab.v_lab_queue_qmr WHERE receipt_id = @r)
     INSERT #fail (msg) VALUES (N'lot should be in the QMR queue');
 EXEC #zt_move 'RECEIPT', @r, @r, 'RM_RECEIPT', 'APPROVE', N'zt_qmr', 'APPROVE';
 UPDATE lab.t_lab_receipt SET qmr_status = 'APPROVE', qmr_by = N'zt_qmr', qmr_date = GETDATE(), receipt_status = 'RELEASED' WHERE receipt_id = @r;
-INSERT intg.t_intg_outbox (event_type, aggregate_id, payload_json, create_by)
-VALUES ('RECEIPT_RELEASED', @r, (SELECT receipt_number, lot_number, 'APPROVE' AS decision FROM lab.t_lab_receipt WHERE receipt_id = @r FOR JSON PATH, WITHOUT_ARRAY_WRAPPER), N'zt_qmr');
+DECLARE @payload nvarchar(max) = (SELECT receipt_number, lot_number, 'APPROVE' AS decision FROM lab.t_lab_receipt WHERE receipt_id = @r FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
+DECLARE @key varchar(100) = CONCAT('LOT_RELEASED:', @r, ':', (SELECT MAX(action_log_id) FROM wf.t_wf_action_log WHERE root_receipt_id = @r AND action_code = 'APPROVE'));
+EXEC intg.usp_intg_outbox_enqueue 'LOT_RELEASED', @r, @key, @payload, N'zt_qmr';
 
 /* ---- checks */
 INSERT #fail (msg)
@@ -177,10 +178,16 @@ IF (SELECT COUNT(*) FROM lab.v_lab_lot_trace WHERE receipt_id = @r AND judgement
     INSERT #fail (msg) VALUES (N'lot trace: expected 2 passed tests with the sample number');
 IF (SELECT COUNT(*) FROM lab.t_lab_test_measurement m JOIN lab.t_lab_test_run tr ON tr.test_run_id = m.test_run_id WHERE tr.test_id IN (@t_lod, @t_tpc)) <> 9
     INSERT #fail (msg) VALUES (N'measurements: expected 4 LOD + 5 TPC values');
-IF NOT EXISTS (SELECT 1 FROM intg.t_intg_outbox WHERE aggregate_id = @r AND event_type = 'RECEIPT_RELEASED' AND outbox_status = 'NEW')
+IF NOT EXISTS (SELECT 1 FROM intg.t_intg_outbox WHERE aggregate_id = @r AND event_type = 'LOT_RELEASED' AND outbox_status = 'NEW')
     INSERT #fail (msg) VALUES (N'outbox event missing');
 
+-- #fail is a temp table and takes part in the transaction: keep the findings in a table variable across the ROLLBACK
+DECLARE @found TABLE (id int, msg nvarchar(400));
+INSERT @found SELECT id, msg FROM #fail;
 ROLLBACK TRANSACTION;
+SET IDENTITY_INSERT #fail ON;
+INSERT #fail (id, msg) SELECT id, msg FROM @found;
+SET IDENTITY_INSERT #fail OFF;
 
 IF EXISTS (SELECT 1 FROM lab.t_lab_receipt WHERE lot_number = N'LC2604201')
     INSERT #fail (msg) VALUES (N'test data left behind');

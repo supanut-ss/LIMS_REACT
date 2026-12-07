@@ -485,6 +485,7 @@ Received lot / sampling event, all stages (t_lims_inbound_receive, _bulk, _fg, t
 | mfg_date | date | Y |  |  |
 | expiry_date | date | Y |  | Legacy nvarchar(8) 'yyyyMMdd' |
 | receive_date | date | N |  |  |
+| receive_year | AS (CONVERT(smallint, YEAR([receive_date]))) PERSISTED | Y |  | Computed: year of receive_date (FG duplicate rule BR-08) |
 | seq_in_year | int | Y |  | Lot sequence in year and scope (1/5L, 1/10L, 1/30L) |
 | chk_appearance | bit | Y |  |  |
 | chk_contaminant | bit | Y |  |  |
@@ -511,7 +512,7 @@ Received lot / sampling event, all stages (t_lims_inbound_receive, _bulk, _fg, t
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
 
-Indexes: `UX_t_lab_receipt_number (receipt_number)` · `UX_t_lab_receipt_fg_duplicate (item_id, location_id, lot_number, equipment_id, shift_code, receive_date) WHERE stage_code = 'FG' AND receipt_status <> 'DELETED'` · `IX_t_lab_receipt_item_lot (item_id, lot_number) INCLUDE (stage_code, receipt_status, receive_date)` · `IX_t_lab_receipt_lot (lot_number)` · `IX_t_lab_receipt_queue (stage_code, current_step_id, location_id, receive_date) INCLUDE (item_id, lot_number) WHERE receipt_status = 'OPEN'` · `IX_t_lab_receipt_qmr_ready (stage_code, receive_date) INCLUDE (coa_status, analysis_status, is_hold) WHERE qmr_status = 'PENDING'` · `IX_t_lab_receipt_parent (parent_receipt_id) WHERE parent_receipt_id IS NOT NULL` · `IX_t_lab_receipt_partner_item (partner_id, item_id) WHERE partner_id IS NOT NULL` · `IX_t_lab_receipt_legacy (legacy_id) WHERE legacy_id IS NOT NULL`
+Indexes: `UX_t_lab_receipt_number (receipt_number)` · `UX_t_lab_receipt_fg_duplicate (item_id, location_id, lot_number, equipment_id, shift_code, receive_year) WHERE stage_code = 'FG' AND receipt_status <> 'DELETED'` · `IX_t_lab_receipt_item_lot (item_id, lot_number) INCLUDE (stage_code, receipt_status, receive_date)` · `IX_t_lab_receipt_lot (lot_number)` · `IX_t_lab_receipt_queue (stage_code, current_step_id, location_id, receive_date) INCLUDE (item_id, lot_number) WHERE receipt_status = 'OPEN'` · `IX_t_lab_receipt_qmr_ready (stage_code, receive_date) INCLUDE (coa_status, analysis_status, is_hold) WHERE qmr_status = 'PENDING'` · `IX_t_lab_receipt_parent (parent_receipt_id) WHERE parent_receipt_id IS NOT NULL` · `IX_t_lab_receipt_partner_item (partner_id, item_id) WHERE partner_id IS NOT NULL` · `IX_t_lab_receipt_legacy (legacy_id) WHERE legacy_id IS NOT NULL`
 
 ### `lab.t_lab_sample`
 
@@ -838,8 +839,9 @@ Transactional outbox to WMS and other systems (t_lims_interface_fg_to_wms)
 | Column | Type | Null | Default / Check / FK | Description |
 |---|---|:-:|---|---|
 | outbox_id | bigint | N | PK; DF (NEXT VALUE FOR [intg].[seq_outbox_id]) | Primary key |
-| event_type | varchar(50) | N |  |  |
+| event_type | varchar(50) | N |  | combobox OUTBOX_EVENT: LOT_RELEASED / LOT_QUARANTINED / FG_TO_WMS ... |
 | aggregate_id | bigint | N |  |  |
+| idempotency_key | varchar(100) | N |  | One row per business fact, e.g. FG_TO_WMS:{receipt_id}:{decision action_log_id}; also sent to the receiver |
 | payload_json | nvarchar(max) | N |  |  |
 | outbox_status | varchar(10) | N | DF ('NEW'); CK IN ('NEW', 'SENT', 'ERROR', 'DEAD') |  |
 | attempts | tinyint | N | DF ((0)) |  |
@@ -849,7 +851,7 @@ Transactional outbox to WMS and other systems (t_lims_interface_fg_to_wms)
 | create_by | nvarchar(40) | N |  |  |
 | create_date | datetime | N | DF (getdate()) |  |
 
-Indexes: `IX_t_intg_outbox_due (next_attempt_date) INCLUDE (event_type, aggregate_id) WHERE outbox_status IN ('NEW', 'ERROR')`
+Indexes: `UX_t_intg_outbox_idempotency (idempotency_key)` · `IX_t_intg_outbox_due (next_attempt_date) INCLUDE (event_type, aggregate_id) WHERE outbox_status IN ('NEW', 'ERROR')`
 
 ### `rpt.t_rpt_daily_lab_summary`
 

@@ -8,6 +8,9 @@
    - Column names are accepted only when they are columns of @in_vchObject (QUOTENAME); values are never put into the
      SQL text: the fragments read them with JSON_VALUE(@filter, ...) - the caller passes @out_vchFilter as @filter.
    - Items without a value (MUI sends them while the user types) are ignored, except isEmpty / isNotEmpty.
+   - Items on a column the object does not have are ignored (the grid's columns are the object's columns; anything else
+     is a hand-made request). An operator not listed below is refused (THROW 50203): the grid offers it in its menu, and
+     ignoring it would show the user unfiltered rows under an active filter.
    - @in_vchDefaultOrder (written by the calling SP, trusted) is appended for the columns the sort model did not sort.
    ===================================================================================== */
 CREATE OR ALTER PROCEDURE mst.usp_com_grid_build
@@ -54,7 +57,7 @@ BEGIN
     /* ---- filter items */
     IF @out_vchFilter IS NOT NULL
     BEGIN
-        DECLARE @i int, @field sysname, @opr nvarchar(30), @col nvarchar(300), @v nvarchar(200), @esc nvarchar(400);
+        DECLARE @i int, @field sysname, @opr nvarchar(30), @col nvarchar(300), @v nvarchar(200), @esc nvarchar(400), @msg nvarchar(400);
         DECLARE f CURSOR LOCAL FAST_FORWARD FOR
             SELECT CAST([key] AS int), JSON_VALUE(value, '$.field'), JSON_VALUE(value, '$.operator')
             FROM OPENJSON(@out_vchFilter, '$.items')
@@ -70,9 +73,11 @@ BEGIN
                 SET @esc = N'REPLACE(REPLACE(REPLACE(' + @v + N', ''['', ''[[]''), ''%'', ''[%]''), ''_'', ''[_]'')';
                 SET @out_vchWhere += CASE @opr
                     WHEN N'contains'   THEN N' AND ' + @col + N' LIKE N''%'' + ' + @esc + N' + N''%'''
+                    WHEN N'doesNotContain' THEN N' AND (' + @col + N' IS NULL OR ' + @col + N' NOT LIKE N''%'' + ' + @esc + N' + N''%'')'
                     WHEN N'startsWith' THEN N' AND ' + @col + N' LIKE ' + @esc + N' + N''%'''
                     WHEN N'endsWith'   THEN N' AND ' + @col + N' LIKE N''%'' + ' + @esc
                     WHEN N'equals'     THEN N' AND ' + @col + N' = ' + @v
+                    WHEN N'doesNotEqual' THEN N' AND (' + @col + N' IS NULL OR ' + @col + N' <> ' + @v + N')'
                     WHEN N'is'         THEN N' AND ' + @col + N' = ' + @v
                     WHEN N'='          THEN N' AND ' + @col + N' = ' + @v
                     WHEN N'!='         THEN N' AND ' + @col + N' <> ' + @v
@@ -89,7 +94,12 @@ BEGIN
                     WHEN N'isNotEmpty' THEN N' AND ' + @col + N' IS NOT NULL'
                     WHEN N'isAnyOf'    THEN N' AND ' + @col + N' IN (SELECT value FROM OPENJSON(@filter, ''$.items['
                                             + CAST(@i AS nvarchar(10)) + N'].values''))'
-                    ELSE N'' END;
+                    END;
+                IF @out_vchWhere IS NULL
+                BEGIN
+                    SET @msg = CONCAT(N'usp_com_grid_build: unsupported filter operator ', @opr, N' on ', @field);
+                    THROW 50203, @msg, 1;
+                END
             END
             FETCH NEXT FROM f INTO @i, @field, @opr;
         END

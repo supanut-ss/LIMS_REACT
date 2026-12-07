@@ -33,7 +33,10 @@ USING (VALUES
     ('WF_GUARD', 'REMARK_IF_FLAGGED',  N'Remark if appearance / contaminant / metal flagged', N'ต้องระบุหมายเหตุเมื่อพบลักษณะผิดปกติ / สิ่งปนเปื้อน / โลหะ', 3),
     ('WF_GUARD', 'NO_QC_REQUIRED',     N'Item needs no QC (no analysis, no COA)',            N'สินค้าไม่ต้องตรวจ QC',                     4),
     ('WF_GUARD', 'REFER_LOT_RECEIVED', N'First lot of the period received (BR-03)',          N'ล็อตแรกของรอบได้รับแล้ว (BR-03)',           5),
-    ('WF_GUARD', 'RESULTS_COMPLETE',   N'All tests closed and COA reviewed',                 N'ผลทดสอบและ COA ครบแล้ว',                  6)
+    ('WF_GUARD', 'RESULTS_COMPLETE',   N'All tests closed and COA reviewed',                 N'ผลทดสอบและ COA ครบแล้ว',                  6),
+    -- phase 6 (BULK_RECEIPT / FG_RECEIPT)
+    ('WF_GUARD', 'FG_RECEIVE_VALID',      N'FG receive valid: bulk lot, no duplicate, QR (BR-08)', N'การรับ FG ถูกต้อง: ล็อต Bulk, ไม่ซ้ำ, QR (BR-08)', 7),
+    ('WF_GUARD', 'PROCESS_CONTROL_READY', N'Process control tests created (BR-09)',           N'สร้างการทดสอบ Process Control แล้ว (BR-09)', 8)
 ) AS s (group_name, value_member, display_member, description, seq)
    ON t.app_id = @app_id AND t.group_name = s.group_name AND t.value_member = s.value_member
 WHEN MATCHED AND (ISNULL(t.display_member, N'') <> s.display_member OR ISNULL(t.description, N'') <> s.description

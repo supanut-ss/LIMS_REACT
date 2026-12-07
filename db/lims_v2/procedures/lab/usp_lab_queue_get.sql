@@ -11,7 +11,8 @@
    QC_COA / QC_SUPERVISOR / QA_COA / QA_SUPERVISOR lab.v_lab_queue_coa_review (+ step_code)  open supplier COA reviews
    Scope (BR-14 as legacy applies it): only the warehouse queues are scoped - receivers / supervisors see the lots of the
    warehouses they are mapped to (a user without a mapped location sees nothing there); the lab queues (QC Center, tests,
-   COA review, QMR) are not scoped by location. ADMIN sees every row. Production / swab queues of phases 6 and 8 add
+   COA review, QMR) are not scoped by location. ADMIN sees every row. Phase 6 scopes the production receive /
+   supervisor and process-control queues the same way; the swab / waste-water queues of phase 8 add
    their own scoped entries. The view, the step filter and the scope flag come from the table below - never from the
    request; grid filter / sort through mst.usp_com_grid_build (columns of the view, values as parameters).
    Only SELECT: actions on queue rows are workflow transitions in the LIMS API.
@@ -62,9 +63,33 @@ BEGIN
             ('QA_COA',        N'lab.v_lab_queue_coa_review',    N' AND step_code = ''QA_COA''',        N'receive_date, receipt_number',
              N'receipt_number, item_number, item_name, lot_number, partner_name'),
             ('QA_SUPERVISOR', N'lab.v_lab_queue_coa_review',    N' AND step_code = ''QA_SUPERVISOR''', N'receive_date, receipt_number',
-             N'receipt_number, item_number, item_name, lot_number, partner_name');
+             N'receipt_number, item_number, item_name, lot_number, partner_name'),
+            -- phase 6: Bulk / FG receipt screens and process control
+            ('BULK_PROD_RECEIVE',    N'lab.v_lab_queue_bulk_prod_receive',    NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('BULK_PROD_SUPERVISOR', N'lab.v_lab_queue_bulk_prod_supervisor', NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('BULK_QC_CENTER',       N'lab.v_lab_queue_bulk_qc_center',       NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('BULK_QMR',             N'lab.v_lab_queue_bulk_qmr',             NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('FG_PROD_RECEIVE',      N'lab.v_lab_queue_fg_prod_receive',      NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('FG_PROD_SUPERVISOR',   N'lab.v_lab_queue_fg_prod_supervisor',   NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('FG_QC_CENTER',         N'lab.v_lab_queue_fg_qc_center',         NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('FG_QMR',               N'lab.v_lab_queue_fg_qmr',               NULL, N'receive_date, receipt_number',
+             N'receipt_number, item_number, item_name, lot_number, location_code, line_code'),
+            ('PC_TEST',              N'lab.v_lab_queue_pc_test',              NULL, N'due_date, create_date, test_id',
+             N'receipt_number, item_number, item_name, lot_number, method_code, test_item_name'),
+            ('PC_APPROVAL',          N'lab.v_lab_queue_pc_approval',          NULL, N'due_date, create_date, test_id',
+             N'receipt_number, item_number, item_name, lot_number, method_code, test_item_name');
 
-        UPDATE @q SET is_scoped = 1 WHERE queue IN ('WH_RECEIVE', 'WH_SUPERVISOR');
+        -- warehouse / production floor queues are scoped by location (BR-14); production staff also enter and approve
+        -- the process-control tests of their lines
+        UPDATE @q SET is_scoped = 1 WHERE queue IN ('WH_RECEIVE', 'WH_SUPERVISOR', 'BULK_PROD_RECEIVE', 'BULK_PROD_SUPERVISOR',
+                                                    'FG_PROD_RECEIVE', 'FG_PROD_SUPERVISOR', 'PC_TEST', 'PC_APPROVAL');
 
         DECLARE @view nvarchar(300), @step nvarchar(100), @default nvarchar(300), @quick nvarchar(500), @scoped bit;
         SELECT @view = view_name, @step = step_filter, @default = default_order, @quick = quick_columns, @scoped = is_scoped

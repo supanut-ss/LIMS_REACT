@@ -57,7 +57,18 @@ try {
         @{ q = 'TESTER';        view = 'lab.v_lab_queue_tester';        order = 'due_date, create_date, test_id'; index = 'IX_t_lab_test_queue' },
         @{ q = 'REVIEWER';      view = 'lab.v_lab_queue_reviewer';      order = 'due_date, create_date, test_id'; index = 'IX_t_lab_test_queue' },
         @{ q = 'SUPERVISOR';    view = 'lab.v_lab_queue_supervisor';    order = 'due_date, create_date, test_id'; index = 'IX_t_lab_test_queue' },
-        @{ q = 'QC_SUPERVISOR'; view = 'lab.v_lab_queue_coa_review';    order = 'receive_date, receipt_number'; index = 'IX_t_lab_document_review_queue' }
+        @{ q = 'QC_SUPERVISOR'; view = 'lab.v_lab_queue_coa_review';    order = 'receive_date, receipt_number'; index = 'IX_t_lab_document_review_queue' },
+        # phase 6 (volume/020_volume_bulk_fg.sql)
+        @{ q = 'BULK_PROD_RECEIVE';    view = 'lab.v_lab_queue_bulk_prod_receive';    order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'BULK_PROD_SUPERVISOR'; view = 'lab.v_lab_queue_bulk_prod_supervisor'; order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'BULK_QC_CENTER';       view = 'lab.v_lab_queue_bulk_qc_center';       order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'BULK_QMR';             view = 'lab.v_lab_queue_bulk_qmr';             order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'FG_PROD_RECEIVE';      view = 'lab.v_lab_queue_fg_prod_receive';      order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'FG_PROD_SUPERVISOR';   view = 'lab.v_lab_queue_fg_prod_supervisor';   order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'FG_QC_CENTER';         view = 'lab.v_lab_queue_fg_qc_center';         order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'FG_QMR';               view = 'lab.v_lab_queue_fg_qmr';               order = 'receive_date, receipt_number'; index = 'IX_t_lab_receipt_queue' },
+        @{ q = 'PC_TEST';              view = 'lab.v_lab_queue_pc_test';              order = 'due_date, create_date, test_id'; index = 'IX_t_lab_test_queue' },
+        @{ q = 'PC_APPROVAL';          view = 'lab.v_lab_queue_pc_approval';          order = 'due_date, create_date, test_id'; index = 'IX_t_lab_test_queue' }
     )
     $errors = @(); $report = @()
     foreach ($x in $queues) {
@@ -73,7 +84,7 @@ try {
         if ($viewMs -gt $TargetMs) { $errors += ("{0}: {1:N1} ms > {2} ms" -f $x.view, $viewMs, $TargetMs) }
         # the scoped procedure as the grid calls it: ADMIN (all locations) and a mapped user
         $spMs = @{}
-        foreach ($user in @('dev_admin', 'dev_wh_receiver')) {
+        foreach ($user in @('dev_admin', $(if ($x.q -like 'BULK_*' -or $x.q -like 'FG_*' -or $x.q -like 'PC_*') { 'dev_prod_supervisor' } else { 'dev_wh_receiver' }))) {
             $spMs[$user] = Get-BestMs {
                 $c = New-Cmd 'lab.usp_lab_queue_get'; $c.CommandType = [System.Data.CommandType]::StoredProcedure
                 [void]$c.Parameters.AddWithValue('@in_vchQueue', $x.q); [void]$c.Parameters.AddWithValue('@in_vchUserId', $user)
@@ -85,7 +96,7 @@ try {
             if ($spMs[$user] -gt $TargetMs) { $errors += ("usp_lab_queue_get {0} as {1}: {2:N1} ms > {3} ms" -f $x.q, $user, $spMs[$user], $TargetMs) }
         }
         $report += ("{0,-30} open {1,5}  view {2,5:N1} ms  sp admin {3,5:N1} ms  sp scoped {4,5:N1} ms  index page/count {5}/{6}" -f
-                    $x.view, $open, $viewMs, $spMs['dev_admin'], $spMs['dev_wh_receiver'], $(if ($pageOk) { 'yes' } else { 'NO' }), $(if ($countOk) { 'yes' } else { 'NO' }))
+                    $x.view, $open, $viewMs, $spMs['dev_admin'], $spMs[($spMs.Keys | Where-Object { $_ -ne 'dev_admin' } | Select-Object -First 1)], $(if ($pageOk) { 'yes' } else { 'NO' }), $(if ($countOk) { 'yes' } else { 'NO' }))
     }
     $report | ForEach-Object { Write-Host $_ }
     if ($errors.Count) { $errors | ForEach-Object { Write-Host $_ }; exit 1 }
