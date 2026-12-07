@@ -30,4 +30,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON SCHEMA::rpt  TO lims_app;
 
 -- append-only business audit trail (DENY wins over the schema GRANT)
 DENY UPDATE, DELETE ON OBJECT::wf.t_wf_action_log TO lims_app;
+
+-- spec versions are written only through lab.usp_lab_spec_crud (closes a version, inserts the next; ownership
+-- chaining lets the procedure write), so a direct INSERT / UPDATE cannot change a version a test refers to (BR-11)
+DENY INSERT, UPDATE ON OBJECT::lab.t_lab_spec TO lims_app;
 GO

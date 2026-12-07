@@ -50,7 +50,9 @@ DECLARE @screen_grant TABLE (group_name nvarchar(50), process nvarchar(800), is_
 INSERT @screen_grant VALUES
     (N'TESTER',        N'/lab/test/entry',   1, 0, 1, 0),
     (N'REVIEWER',      N'/lab/test/review',  1, 0, 1, 0),
-    (N'QC_SUPERVISOR', N'/lab/test/approve', 1, 0, 1, 0);
+    (N'QC_SUPERVISOR', N'/lab/test/approve', 1, 0, 1, 0),
+    -- phase 4: specifications are maintained by the QC supervisor (methods / frequencies / MPN: ADMIN, others view)
+    (N'QC_SUPERVISOR', N'/lab-config/spec',  1, 1, 1, 1);
 
 /* header rights apply to the header and to every screen under it; a screen grant replaces them for that screen */
 WITH header_rights AS (

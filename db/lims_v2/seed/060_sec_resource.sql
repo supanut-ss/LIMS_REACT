@@ -15,7 +15,10 @@ INSERT @object VALUES
     (N'mst.t_mst_item_partner'), (N'mst.t_mst_item_relation'), (N'mst.t_mst_location'), (N'mst.t_mst_equipment'),
     (N'mst.t_mst_user_profile'), (N'mst.t_mst_user_location'), (N'mst.v_mst_user_location_scope'), (N'mst.t_com_config'),
     -- phase 3
-    (N'wf.t_wf_workflow'), (N'wf.t_wf_workflow_step'), (N'wf.t_wf_transition'), (N'wf.v_wf_definition'), (N'wf.v_wf_lot_history');
+    (N'wf.t_wf_workflow'), (N'wf.t_wf_workflow_step'), (N'wf.t_wf_transition'), (N'wf.v_wf_definition'), (N'wf.v_wf_lot_history'),
+    -- phase 4 (the spec grid in SP mode uses the columns of lab.v_lab_spec)
+    (N'lab.t_lab_test_method'), (N'lab.t_lab_test_parameter'), (N'lab.t_lab_frequency_rule'), (N'lab.t_lab_mpn_reference'),
+    (N'lab.v_lab_spec'), (N'lab.v_lab_spec_current'), (N'lab.v_lab_test_form');
 
 DECLARE @label TABLE (column_name sysname PRIMARY KEY, en nvarchar(200) NOT NULL, th nvarchar(200) NOT NULL);
 INSERT @label VALUES
@@ -140,7 +143,56 @@ INSERT @label VALUES
     (N'action_by',            N'Action By',               N'ผู้ดำเนินการ'),
     (N'action_by_name',       N'Action By Name',          N'ชื่อผู้ดำเนินการ'),
     (N'is_esigned',           N'E-signed',                N'ลงนามแล้ว'),
-    (N'esign_attachment_id',  N'E-signature',             N'ลายเซ็นอิเล็กทรอนิกส์');
+    (N'esign_attachment_id',  N'E-signature',             N'ลายเซ็นอิเล็กทรอนิกส์'),
+    -- lab configuration (phase 4)
+    (N'test_method_id',       N'Test Method',             N'วิธีทดสอบ'),
+    (N'method_code',          N'Method Code',             N'รหัสวิธีทดสอบ'),
+    (N'test_item_name',       N'Test Item',               N'รายการทดสอบ'),
+    (N'method_name',          N'Method Reference',        N'วิธีอ้างอิง'),
+    (N'method_is_active',     N'Method Active',           N'วิธีทดสอบใช้งาน'),
+    (N'analysis_group',       N'Analysis Group',          N'กลุ่มการวิเคราะห์'),
+    (N'result_type',          N'Result Type',             N'ประเภทผล'),
+    (N'calc_code',            N'Calculation',             N'สูตรคำนวณ'),
+    (N'default_uom_id',       N'Default Unit',            N'หน่วยเริ่มต้น'),
+    (N'coa_display_name',     N'COA Name',                N'ชื่อบน COA'),
+    (N'legacy_method',        N'Legacy Method',           N'วิธีในระบบเดิม'),
+    (N'test_parameter_id',    N'Parameter',               N'พารามิเตอร์'),
+    (N'parameter_code',       N'Parameter Code',          N'รหัสพารามิเตอร์'),
+    (N'parameter_name',       N'Parameter Name',          N'ชื่อพารามิเตอร์'),
+    (N'data_type',            N'Data Type',               N'ชนิดข้อมูล'),
+    (N'decimal_places',       N'Decimals',                N'ทศนิยม'),
+    (N'is_calculated',        N'Calculated',              N'คำนวณอัตโนมัติ'),
+    (N'is_result',            N'Result Field',            N'ช่องผล'),
+    (N'sort_order',           N'Order',                   N'ลำดับ'),
+    (N'legacy_column',        N'Legacy Column',           N'คอลัมน์ในระบบเดิม'),
+    (N'frequency_code',       N'Frequency',               N'ความถี่'),
+    (N'period_type',          N'Period',                  N'รอบเวลา'),
+    (N'n_every',              N'Every n Lots',            N'ทุก n ล็อต'),
+    (N'counter_period',       N'Counter Period',          N'รอบนับล็อต'),
+    (N'applies_to',           N'Applies To',              N'ใช้กับ'),
+    (N'refer_from_first',     N'Refer to First Lot',      N'อ้างอิงผลล็อตแรก'),
+    (N'tubes_pattern',        N'Positive Tubes',          N'จำนวนหลอดบวก'),
+    (N'mpn_value',            N'MPN',                     N'ค่า MPN'),
+    (N'lower_limit',          N'Lower Limit',             N'ขีดจำกัดล่าง'),
+    (N'upper_limit',          N'Upper Limit',             N'ขีดจำกัดบน'),
+    (N'spec_id',              N'Spec',                    N'สเปก'),
+    (N'stage_code',           N'Stage',                   N'ขั้นตอนการผลิต'),
+    (N'version_no',           N'Version',                 N'เวอร์ชัน'),
+    (N'prefix_limit',         N'Limit Type',              N'ประเภทเกณฑ์'),
+    (N'limit_min',            N'Min',                     N'ค่าต่ำสุด'),
+    (N'limit_max',            N'Max',                     N'ค่าสูงสุด'),
+    (N'limit_text',           N'Standard Text',           N'เกณฑ์ข้อความ'),
+    (N'sampling_type',        N'Sampling Type',           N'ประเภทการสุ่มตัวอย่าง'),
+    (N'auto_result_text',     N'Auto Result',             N'ผลอัตโนมัติ'),
+    (N'test_days',            N'Test Days',               N'จำนวนวันทดสอบ'),
+    (N'coa_display',          N'Show on COA',             N'แสดงบน COA'),
+    (N'coa_sequence',         N'COA Order',               N'ลำดับบน COA'),
+    (N'coa_limit_text',       N'COA Standard',            N'เกณฑ์บน COA'),
+    (N'test_report_active',   N'On Test Report',          N'แสดงในรายงานผล'),
+    (N'sequence_no',          N'Sequence',                N'ลำดับ'),
+    (N'effective_from',       N'Effective From',          N'มีผลตั้งแต่'),
+    (N'effective_to',         N'Effective To',            N'สิ้นสุด'),
+    (N'is_current',           N'Current Version',         N'เวอร์ชันปัจจุบัน');
 
 DECLARE @wanted TABLE (resource_group nvarchar(50), resource_name nvarchar(50), PRIMARY KEY (resource_group, resource_name));
 INSERT @wanted

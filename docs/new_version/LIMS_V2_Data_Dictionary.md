@@ -293,6 +293,7 @@ Test method / lab form (t_lims_analysis_method, t_st_/t_sw_analysis_method, t_li
 | calc_code | varchar(50) | Y |  | Calculation strategy name in the API |
 | default_uom_id | smallint | Y | FK → `mst.t_mst_uom` |  |
 | coa_display_name | nvarchar(200) | Y |  |  |
+| legacy_method | varchar(100) | Y |  | Legacy method = lab table name without stage prefix, e.g. microbio_tpc (tools/lab_method_matrix.json) |
 | is_active | bit | N | DF ((1)) |  |
 | legacy_id | uniqueidentifier | Y |  |  |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
@@ -319,6 +320,7 @@ Raw-data fields of a test method (columns of the 227 legacy lab tables)
 | is_calculated | bit | N | DF ((0)) |  |
 | is_result | bit | N | DF ((0)) |  |
 | sort_order | smallint | N | DF ((0)) |  |
+| legacy_column | varchar(100) | Y |  | Column of the legacy lab table(s) (ETL mapping) |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
 | create_date | datetime | N | DF (getdate()) | Created date/time (server) |
 | update_by | nvarchar(40) | Y |  | User ID of the last modifier |
@@ -345,16 +347,21 @@ Test frequency rules for Auto Add Method (BR-01)
 | Column | Type | Null | Default / Check / FK | Description |
 |---|---|:-:|---|---|
 | frequency_code | varchar(20) | N | PK | '1/L','1/1L','1/M (Com)','1/Y','1/M','1/W','1/D','1/L*','1/5L','1/10L','1/30L' |
-| period_type | varchar(10) | N | CK IN ('LOT', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'SUPPLIER_DAY', 'NTH_LOT') |  |
-| n_every | smallint | Y |  |  |
-| scope_type | varchar(20) | N | CK IN ('ITEM_PARTNER', 'ITEM_LOCATION_LINE') |  |
-| refer_from_first | bit | N |  | Non-first lots copy the result of the first lot of the period (BR-02) |
+| period_type | varchar(12) | N | CK IN ('LOT', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'SUPPLIER_DAY', 'NTH_LOT') |  |
+| n_every | smallint | Y |  | NTH_LOT: every n-th lot of the year (plus the first lot) |
+| counter_period | char(1) | Y | CK IN ('Y', 'M', 'W', 'D', 'S') | Period of lab.t_lab_frequency_counter the rule reads (lab.fn_lab_period_key); NULL = applies to every lot |
+| applies_to | varchar(12) | N | DF ('ALL'); CK IN ('ALL', 'PRODUCTION') | PRODUCTION = Bulk / FG stages only (1/D, 1/nL). Scope of the counter follows the stage: RM/PM/JP item + partner, Bulk/FG item + location + line |
+| refer_from_first | bit | N | DF ((0)) | Non-first lots copy the result of the first lot of the period (BR-02) |
 | description | nvarchar(255) | Y |  |  |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
 | create_date | datetime | N | DF (getdate()) | Created date/time (server) |
 | update_by | nvarchar(40) | Y |  | User ID of the last modifier |
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
+
+Check `CK_t_lab_frequency_rule_n_every_needed`: `(period_type = 'NTH_LOT' AND n_every > 1) OR (period_type <> 'NTH_LOT' AND n_every IS NULL)`
+
+Check `CK_t_lab_frequency_rule_counter_needed`: `(period_type = 'LOT' AND counter_period IS NULL) OR (period_type <> 'LOT' AND counter_period IS NOT NULL)`
 
 ### `lab.t_lab_frequency_counter`
 
@@ -363,8 +370,8 @@ First lot / lot count per scope and period - O(1) frequency decision (BR-01, BR-
 | Column | Type | Null | Default / Check / FK | Description |
 |---|---|:-:|---|---|
 | scope_key | varchar(60) | N | PK | 'P:{item}:{partner}' or 'L:{item}:{location}:{line}' |
-| period_type | varchar(10) | N | PK |  |
-| period_key | varchar(10) | N | PK |  |
+| period_type | char(1) | N | PK; CK IN ('Y', 'M', 'W', 'D', 'S') |  |
+| period_key | varchar(10) | N | PK | lab.fn_lab_period_key: yyyy / yyyy-MM / yyyy-Www / yyyy-MM-dd |
 | first_receipt_id | bigint | N |  |  |
 | first_lot_number | nvarchar(50) | N |  |  |
 | first_create_day | date | N |  |  |
@@ -408,7 +415,11 @@ Specification version: item x method x stage (x partner) with limits. Immutable:
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
 
-Indexes: `IX_t_lab_spec_current (item_id, stage_code, partner_id) INCLUDE (test_method_id, frequency_code, version_no) WHERE is_active = 1 AND effective_to IS NULL` · `IX_t_lab_spec_method (test_method_id)`
+Check `CK_t_lab_spec_effective`: `effective_to IS NULL OR effective_to >= effective_from`
+
+Check `CK_t_lab_spec_limits`: `limit_min IS NULL OR limit_max IS NULL OR limit_min <= limit_max`
+
+Indexes: `UX_t_lab_spec_current (item_id, stage_code, partner_id, test_method_id) WHERE is_active = 1 AND effective_to IS NULL` · `IX_t_lab_spec_method (test_method_id)`
 
 ### `lab.t_lab_sampling_plan`
 

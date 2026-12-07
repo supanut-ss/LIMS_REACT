@@ -3152,6 +3152,7 @@ CREATE TABLE [lab].[t_lab_test_method] (
     [calc_code] varchar(50) NULL,
     [default_uom_id] smallint NULL,
     [coa_display_name] nvarchar(200) NULL,
+    [legacy_method] varchar(100) NULL,
     [is_active] bit NOT NULL,
     [legacy_id] uniqueidentifier NULL,
     [create_by] nvarchar(40) NOT NULL,
@@ -3171,6 +3172,7 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Test method / 
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_method', @level2type=N'COLUMN', @level2name=N'test_method_id';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'e.g. MIC_TPC, CHE_MOISTURE, SEN_COLOR_L, PKG_DIMENSION, PC_TEMPERATURE', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_method', @level2type=N'COLUMN', @level2name=N'method_code';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Calculation strategy name in the API', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_method', @level2type=N'COLUMN', @level2name=N'calc_code';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Legacy method = lab table name without stage prefix, e.g. microbio_tpc (tools/lab_method_matrix.json)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_method', @level2type=N'COLUMN', @level2name=N'legacy_method';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_method', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_method', @level2type=N'COLUMN', @level2name=N'create_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the last modifier', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_method', @level2type=N'COLUMN', @level2name=N'update_by';
@@ -3190,6 +3192,7 @@ CREATE TABLE [lab].[t_lab_test_parameter] (
     [is_calculated] bit NOT NULL,
     [is_result] bit NOT NULL,
     [sort_order] smallint NOT NULL,
+    [legacy_column] varchar(100) NULL,
     [create_by] nvarchar(40) NOT NULL,
     [create_date] datetime NOT NULL,
     [update_by] nvarchar(40) NULL,
@@ -3206,6 +3209,7 @@ ALTER TABLE [lab].[t_lab_test_parameter] ADD CONSTRAINT [DF_t_lab_test_parameter
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_lab_test_parameter_code] ON [lab].[t_lab_test_parameter] ([test_method_id], [parameter_code]);
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Raw-data fields of a test method (columns of the 227 legacy lab tables)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_parameter';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_parameter', @level2type=N'COLUMN', @level2name=N'test_parameter_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Column of the legacy lab table(s) (ETL mapping)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_parameter', @level2type=N'COLUMN', @level2name=N'legacy_column';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_parameter', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_parameter', @level2type=N'COLUMN', @level2name=N'create_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the last modifier', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test_parameter', @level2type=N'COLUMN', @level2name=N'update_by';
@@ -3228,9 +3232,10 @@ GO
 /* ---------- lab.t_lab_frequency_rule : Test frequency rules for Auto Add Method (BR-01) */
 CREATE TABLE [lab].[t_lab_frequency_rule] (
     [frequency_code] varchar(20) NOT NULL,
-    [period_type] varchar(10) NOT NULL,
+    [period_type] varchar(12) NOT NULL,
     [n_every] smallint NULL,
-    [scope_type] varchar(20) NOT NULL,
+    [counter_period] char(1) NULL,
+    [applies_to] varchar(12) NOT NULL,
     [refer_from_first] bit NOT NULL,
     [description] nvarchar(255) NULL,
     [create_by] nvarchar(40) NOT NULL,
@@ -3242,10 +3247,18 @@ CREATE TABLE [lab].[t_lab_frequency_rule] (
 );
 GO
 ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [CK_t_lab_frequency_rule_period_type] CHECK ([period_type] IN ('LOT', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'SUPPLIER_DAY', 'NTH_LOT'));
-ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [CK_t_lab_frequency_rule_scope_type] CHECK ([scope_type] IN ('ITEM_PARTNER', 'ITEM_LOCATION_LINE'));
+ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [CK_t_lab_frequency_rule_counter_period] CHECK ([counter_period] IN ('Y', 'M', 'W', 'D', 'S'));
+ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [DF_t_lab_frequency_rule_applies_to] DEFAULT ('ALL') FOR [applies_to];
+ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [CK_t_lab_frequency_rule_applies_to] CHECK ([applies_to] IN ('ALL', 'PRODUCTION'));
+ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [DF_t_lab_frequency_rule_refer_from_first] DEFAULT ((0)) FOR [refer_from_first];
 ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [DF_t_lab_frequency_rule_create_date] DEFAULT (getdate()) FOR [create_date];
+ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [CK_t_lab_frequency_rule_n_every_needed] CHECK ((period_type = 'NTH_LOT' AND n_every > 1) OR (period_type <> 'NTH_LOT' AND n_every IS NULL));
+ALTER TABLE [lab].[t_lab_frequency_rule] ADD CONSTRAINT [CK_t_lab_frequency_rule_counter_needed] CHECK ((period_type = 'LOT' AND counter_period IS NULL) OR (period_type <> 'LOT' AND counter_period IS NOT NULL));
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Test frequency rules for Auto Add Method (BR-01)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'''1/L'',''1/1L'',''1/M (Com)'',''1/Y'',''1/M'',''1/W'',''1/D'',''1/L*'',''1/5L'',''1/10L'',''1/30L''', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule', @level2type=N'COLUMN', @level2name=N'frequency_code';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'NTH_LOT: every n-th lot of the year (plus the first lot)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule', @level2type=N'COLUMN', @level2name=N'n_every';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Period of lab.t_lab_frequency_counter the rule reads (lab.fn_lab_period_key); NULL = applies to every lot', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule', @level2type=N'COLUMN', @level2name=N'counter_period';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'PRODUCTION = Bulk / FG stages only (1/D, 1/nL). Scope of the counter follows the stage: RM/PM/JP item + partner, Bulk/FG item + location + line', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule', @level2type=N'COLUMN', @level2name=N'applies_to';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Non-first lots copy the result of the first lot of the period (BR-02)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule', @level2type=N'COLUMN', @level2name=N'refer_from_first';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_rule', @level2type=N'COLUMN', @level2name=N'create_date';
@@ -3257,7 +3270,7 @@ GO
 /* ---------- lab.t_lab_frequency_counter : First lot / lot count per scope and period - O(1) frequency decision (BR-01, BR-03) */
 CREATE TABLE [lab].[t_lab_frequency_counter] (
     [scope_key] varchar(60) NOT NULL,
-    [period_type] varchar(10) NOT NULL,
+    [period_type] char(1) NOT NULL,
     [period_key] varchar(10) NOT NULL,
     [first_receipt_id] bigint NOT NULL,
     [first_lot_number] nvarchar(50) NOT NULL,
@@ -3267,9 +3280,11 @@ CREATE TABLE [lab].[t_lab_frequency_counter] (
     CONSTRAINT [PK_t_lab_frequency_counter] PRIMARY KEY CLUSTERED ([scope_key], [period_type], [period_key])
 );
 GO
+ALTER TABLE [lab].[t_lab_frequency_counter] ADD CONSTRAINT [CK_t_lab_frequency_counter_period_type] CHECK ([period_type] IN ('Y', 'M', 'W', 'D', 'S'));
 ALTER TABLE [lab].[t_lab_frequency_counter] ADD CONSTRAINT [DF_t_lab_frequency_counter_first_received] DEFAULT ((0)) FOR [first_received];
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'First lot / lot count per scope and period - O(1) frequency decision (BR-01, BR-03)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_counter';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'''P:{item}:{partner}'' or ''L:{item}:{location}:{line}''', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_counter', @level2type=N'COLUMN', @level2name=N'scope_key';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'lab.fn_lab_period_key: yyyy / yyyy-MM / yyyy-Www / yyyy-MM-dd', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_frequency_counter', @level2type=N'COLUMN', @level2name=N'period_key';
 GO
 
 /* ---------- lab.t_lab_spec : Specification version: item x method x stage (x partner) with limits. Immutable: change = new version */
@@ -3314,7 +3329,9 @@ ALTER TABLE [lab].[t_lab_spec] ADD CONSTRAINT [DF_t_lab_spec_coa_display] DEFAUL
 ALTER TABLE [lab].[t_lab_spec] ADD CONSTRAINT [DF_t_lab_spec_test_report_active] DEFAULT ((1)) FOR [test_report_active];
 ALTER TABLE [lab].[t_lab_spec] ADD CONSTRAINT [DF_t_lab_spec_is_active] DEFAULT ((1)) FOR [is_active];
 ALTER TABLE [lab].[t_lab_spec] ADD CONSTRAINT [DF_t_lab_spec_create_date] DEFAULT (getdate()) FOR [create_date];
-CREATE NONCLUSTERED INDEX [IX_t_lab_spec_current] ON [lab].[t_lab_spec] ([item_id], [stage_code], [partner_id]) INCLUDE ([test_method_id], [frequency_code], [version_no]) WHERE is_active = 1 AND effective_to IS NULL;
+ALTER TABLE [lab].[t_lab_spec] ADD CONSTRAINT [CK_t_lab_spec_effective] CHECK (effective_to IS NULL OR effective_to >= effective_from);
+ALTER TABLE [lab].[t_lab_spec] ADD CONSTRAINT [CK_t_lab_spec_limits] CHECK (limit_min IS NULL OR limit_max IS NULL OR limit_min <= limit_max);
+CREATE UNIQUE NONCLUSTERED INDEX [UX_t_lab_spec_current] ON [lab].[t_lab_spec] ([item_id], [stage_code], [partner_id], [test_method_id]) WHERE is_active = 1 AND effective_to IS NULL;
 CREATE NONCLUSTERED INDEX [IX_t_lab_spec_method] ON [lab].[t_lab_spec] ([test_method_id]);
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Specification version: item x method x stage (x partner) with limits. Immutable: change = new version', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_spec';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_spec', @level2type=N'COLUMN', @level2name=N'spec_id';

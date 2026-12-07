@@ -50,7 +50,7 @@ db/lims_v2/
   views/<schema>/v_<module>_<name>.sql          # CREATE OR ALTER VIEW
   procedures/<schema>/usp_<module>_<object>_<verb>.sql   # CREATE OR ALTER PROCEDURE
   functions/<schema>/fn_<name>.sql
-  testdata/<module>/*.sql            # demo / test data only, never run outside DEV
+  testdata/NN_<module>/*.sql         # demo / test data only, never run outside DEV (NN = module order)
   tests/<module>/*.sql               # assertion scripts (RAISERROR on failure)
   config/                            # examples for local service configuration (no secrets)
   scripts/
@@ -178,7 +178,7 @@ DoD: login through BS-API-Secure against `LIMS2` on LocalDB works (run Authentic
 | Views | `mst.v_mst_item` (item + profile with defaults + base unit + category text, key `item_id`); `mst.v_mst_user_location_scope` (BR-14: mapped locations and their active descendants, one row per user/location, `scope_location_id` = nearest mapping) |
 | Running numbers | `mst.usp_mst_running_next @in_vchRunningType, @in_dtAsOf, @out_vchNumber OUTPUT, @out_intRunning OUTPUT`. Definition = `mst.t_com_config` key `RUNNING.<type>` with a mask (`{yyyy} {yy} {MM} {dd}` + one `{0...0}` counter); the reset period follows the mask (day / month / year / never). `UPDATE ... WITH (UPDLOCK, HOLDLOCK) ... OUTPUT` in a transaction; overflow and bad masks raise errors instead of the legacy silent `RIGHT()` truncation |
 | Seed | `031_sec_menu_mst.sql` (7 master screens `/master/*`), `050_sec_combobox_mst.sql` (ITEM_TYPE, PARTNER_TYPE, LOCATION_TYPE, FLOW_CODE, RELATION_TYPE, RISK_LEVEL mirror the CHECKs; UOM_CLASS, EQUIPMENT_TYPE), `060_sec_resource.sql` (renamed in phase 3; TH/EN for every visible column of 13 `mst` tables/views - a column without a label stops the seed), `110_mst_uom.sql` (14 units), `120_mst_location.sql` (flow warehouses RM, PM, JP, JP(FG)), `130_mst_config.sql` (`RUNNING.RECEIPT/SAMPLE/SAMPLING_PLAN/CERTIFICATE`). Second run: `@@DBTS` unchanged, no history rows |
-| Test data | `testdata/mst/010_mst_testdata.sql`: 22 items (RM, PM, BULK, FG, 2 fresh-food RM, 2 FG without bulk link), 10 partners, 14 production locations (SP1/SP2/EX1 -> buildings A/B/D -> lines -> points), 4 packing machines, approved suppliers, bulk -> FG links, profiles + data scope for the dev users |
+| Test data | `testdata/10_mst/010_mst_testdata.sql`: 22 items (RM, PM, BULK, FG, 2 fresh-food RM, 2 FG without bulk link), 10 partners, 14 production locations (SP1/SP2/EX1 -> buildings A/B/D -> lines -> points), 4 packing machines, approved suppliers, bulk -> FG links, profiles + data scope for the dev users |
 | DB tests | `tests/mst/010_mst_seed.sql` (screens, combobox = CHECK values, resources complete, every RUNNING mask valid), `020_running_number.sql` (formats, period reset, rollback returns the number, 5 error cases), `021_running_concurrency.ps1` (8 sessions x 50 calls: 400 distinct numbers, no gap), `030_user_location_scope.sql`, `040_temporal_and_crud.sql`; the structure test checks the 3 system-versioned tables. `Test-LimsDb.ps1` also runs `*.ps1` tests; sqlcmd runs with `-f 65001` (Thai labels) |
 | Verified end to end | Authentication + ApiCore + Gateway (`dotnet run`): login `dev_admin`; `dynamic/create` on `t_mst_item` (identity, temporal) fills `create_by` and returns no period column; `dynamic/update` writes the old version to `t_mst_item_history`; natural-key `t_mst_item_qc_profile`; sequence key `t_com_attachment`; `dynamic/datagrid` on `v_mst_item`; `dynamic/combobox` FLOW_CODE (6 values); `dynamic/delete` |
 | Platform fix (local, not committed) | the sortation `TokenManagement` needs `IDbConnectionFactory`; `BS-API-Core/ApiCore/Program.cs` got the same registration block as the sortation ApiCore (startup failed without it). Other services using `TokenManagement` (Import-Export, Notification, Mobile) need the same check when they are started |
@@ -238,6 +238,26 @@ DoD: workflow definitions are readable through DynamicController; consistency te
 
 ### Phase 4 - Lab configuration
 
+**Status 2026-12-07: DB work done on LocalDB; the method catalogue waits for the review with the lab** (DoD item 1).
+
+| Item | Result |
+|---|---|
+| Spike | The legacy source **is available** at `D:\GitSource\LIMS_AJT_NK` (the risk below did not happen). `tools/lab_method_matrix.py` parses the schema reference (162 core lab tables → 69 legacy methods, 13 framework columns) and reads the lab form control of every method and stage (`WMS_NEW/Lab`, `LabBulk`, `LabFG`, `SwabLab`, `WasteWaterLab` - 143 method-stages): calculated fields in `PreSaveEntityEvent`, the field copied to the test result, formula lines, rounding. Output: `tools/lab_method_matrix.json` + [LIMS_V2_Lab_Method_Catalogue.md](LIMS_V2_Lab_Method_Catalogue.md) (**for review with the lab**). Not found in the source: `chemical_moisture` (uses the LOD control, `IsMoisture`), the sensory checklists (result set on the review screen) and `packing_inspection(_detail)` |
+| Methods + parameters | `tools/gen_lab_method_seed.py --stages RM` → `seed/310_lab_test_method.sql` (generated): **41 RM methods, 265 parameters**, `calc_code` = method code where legacy calculates (CHE_MOISTURE shares CHE_LOD), one `is_result` parameter per non-PASSFAIL method, `legacy_method` / `legacy_column` kept for the phase 11 ETL. Not generated: MPN table (reference data) and the 88-column PM packing inspection (own design with the lab). Phase 6 runs the generator with `BULK,FG`, phase 8 with `SWAB_WW` |
+| Generator | `t_lab_frequency_rule`: `scope_type` removed (the scope follows the receipt stage), `counter_period` (Y/M/W/D/S) and `applies_to` (ALL / PRODUCTION) added, table CHECKs for `n_every` / `counter_period`; `t_lab_frequency_counter.period_type` = char(1) with CHECK; `t_lab_spec`: **unique** filtered index `UX_t_lab_spec_current` (one current version per item / stage / partner / method; replaces `IX_t_lab_spec_current`), CHECKs `effective_to >= effective_from` and `limit_min <= limit_max`; `legacy_method` / `legacy_column` on method / parameter. The generator now writes the table-level `checks` it already accepted |
+| Frequency rules | `seed/320_lab_frequency_rule.sql`: the 11 legacy codes with period, counter period, production-only flag and refer behaviour (BR-01 / BR-02) |
+| Function | `lab.fn_lab_period_key(@period, @date)` - inline TVF; W = .NET `GetWeekOfYear(FirstDay, Monday)` (week 1 starts 1 January, weeks start Monday), independent of `DATEFIRST` / language |
+| Spec versioning | `lab.usp_lab_spec_crud` (enhanced SP contract: `@in_vchOperation`, paging, `@in_vchSortModel`, `@in_vchFilterModel`, `@Data`, the 3 outputs). UPDATE closes the current version (only `effective_to` / `update_*` change) and inserts version + 1; no business change = no version; key columns cannot change; DELETE = deactivate; 10 refusal codes 50100-50139 returned in `@out_intErrorCode` / `@out_vchMessage`. Filters / sorts accept the MUI shape **and** the PascalCase shape BS-API-Core forwards (quick filter as one string); column names only from `lab.v_lab_spec`, values as parameters. `lims_app` has `DENY INSERT, UPDATE` on `lab.t_lab_spec` - versions are written only by the procedure |
+| Views | `lab.v_lab_spec` (all versions + `is_current`), `lab.v_lab_spec_current`, `lab.v_lab_test_form` (method + parameters in form order) |
+| Seed / screens | `033_sec_menu_lab.sql` (Test Methods, Specifications, Frequency Rules, MPN Table under Lab Configuration; QC_SUPERVISOR edits specifications), `052_sec_combobox_lab.sql` (ANALYSIS_GROUP, RESULT_TYPE, PARAMETER_DATA_TYPE, SPEC_STAGE, FREQUENCY_PERIOD mirror CHECKs; PREFIX_LIMIT and SAMPLING_TYPE), resources for 7 lab tables / views |
+| Test data | `testdata/30_lab/010_lab_specs.sql`: 15 specs for the RM test items created through the procedure (+ one change → version 2). Test data folders are numbered by module order (`10_mst`, `30_lab`) |
+| DB tests | `tests/lab/010_lab_seed.sql` (frequency contract, method / parameter rules, MIC_TPC codes used by `v_lab_form_mic_tpc`, combobox = CHECK, screens, resources), `020_period_key.ps1` (**7,670 days 2015-2035 × 5 period types equal to .NET**, invariant and th-TH ThaiBuddhist calendars, under `DATEFIRST 3` + Thai language), `030_spec_versioning.sql` (versions, immutability by hash, refusals, partner key, re-insert after delete = v3, unique current, SELECT paging / sort / filter in both shapes, injection ignored, `lims_app` cannot write directly but can use the procedure), `040_lab_views.sql`. All 14 test files pass; seeds + test data idempotent (`@@DBTS` unchanged) |
+| Verified end to end | gateway + ApiCore as `dev_qc_supervisor`: `dynamic/enhanced-procedure` SELECT with grid sort / filter, UPDATE → version 3 (v2 closed), UPDATE of a closed version → `success = false` with the SP message; `dynamic/datagrid` on `lab.v_lab_test_form` |
+
+Open: (1) **review the catalogue with the lab** - method codes and names, result type of micro counts (NUMERIC + qualifier vs legacy text), which field is the result (e.g. legacy pH uses `ph_value_1`), the packing inspection design; (2) the calculations themselves are API code: the catalogue lists the legacy formula of each `calc_code` (e.g. TPC: 25-colony rule, rounding to 2 significant digits); (3) MPN reference values: legacy `t_lims_lab_microbio_mpn_standard` (64 rows) is on `.117` - load it when reachable (ETL or seed); (4) PREFIX_LIMIT values are provisional (legacy data table); (5) units of parameters are only set for % / ppm results.
+
+Original deliverables:
+
 Tables: `t_lab_test_method`, `t_lab_test_parameter`, `t_lab_mpn_reference`, `t_lab_frequency_rule`, `t_lab_frequency_counter` (structure only), `t_lab_spec`, `t_lab_sampling_plan`, `t_lab_sampling_plan_item`.
 
 | Deliverable | Detail |
@@ -253,7 +273,7 @@ Tables: `t_lab_test_method`, `t_lab_test_parameter`, `t_lab_mpn_reference`, `t_l
 
 DoD: method catalogue from the spike reviewed with the lab; RM methods seeded with `calc_code`; specs for the test items can be created/edited through SP mode; period-key tests match legacy week numbers.
 
-Risk: access to the legacy source code is needed for `calc_code` - if it is not available, calculations must be re-specified with the lab team (adds time).
+Risk: access to the legacy source code is needed for `calc_code` - if it is not available, calculations must be re-specified with the lab team (adds time). **Resolved 2026-12-07: the source is on the development machine (`D:\GitSource\LIMS_AJT_NK`).**
 
 ---
 
