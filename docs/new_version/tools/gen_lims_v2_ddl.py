@@ -164,6 +164,7 @@ T('lab', 'test_method', 'Test method / lab form (t_lims_analysis_method, t_st_/t
     C('calc_code', 'varchar(50)', desc='Calculation strategy name in the API'),
     C('default_uom_id', 'smallint', fk='mst.t_mst_uom'),
     C('coa_display_name', 'nvarchar(200)'),
+    C('legacy_method', 'varchar(100)', desc='Legacy method = lab table name without stage prefix, e.g. microbio_tpc (tools/lab_method_matrix.json)'),
     C('is_active', 'bit', False, '((1))'), C('legacy_id', 'uniqueidentifier')],
   ux=[('code', ['method_code'], None)]),
 T('lab', 'test_parameter', 'Raw-data fields of a test method (columns of the 227 legacy lab tables)',
@@ -173,7 +174,8 @@ T('lab', 'test_parameter', 'Raw-data fields of a test method (columns of the 227
     C('data_type', 'varchar(10)', False, check=IN('NUMBER', 'TEXT', 'BOOL', 'DATETIME')),
     C('uom_id', 'smallint', fk='mst.t_mst_uom'), C('decimal_places', 'tinyint'),
     C('is_calculated', 'bit', False, '((0))'), C('is_result', 'bit', False, '((0))'),
-    C('sort_order', 'smallint', False, '((0))')],
+    C('sort_order', 'smallint', False, '((0))'),
+    C('legacy_column', 'varchar(100)', desc='Column of the legacy lab table(s) (ETL mapping)')],
   ux=[('code', ['test_method_id', 'parameter_code'], None)]),
 T('lab', 'mpn_reference', 'MPN table (6 identical legacy *_mpn_standard tables)',
   ('natural', ['tubes_pattern']), [
@@ -182,15 +184,21 @@ T('lab', 'mpn_reference', 'MPN table (6 identical legacy *_mpn_standard tables)'
 T('lab', 'frequency_rule', 'Test frequency rules for Auto Add Method (BR-01)',
   ('natural', ['frequency_code']), [
     C('frequency_code', 'varchar(20)', False, desc="'1/L','1/1L','1/M (Com)','1/Y','1/M','1/W','1/D','1/L*','1/5L','1/10L','1/30L'"),
-    C('period_type', 'varchar(10)', False, check=IN('LOT', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'SUPPLIER_DAY', 'NTH_LOT')),
-    C('n_every', 'smallint'),
-    C('scope_type', 'varchar(20)', False, check=IN('ITEM_PARTNER', 'ITEM_LOCATION_LINE')),
-    C('refer_from_first', 'bit', False, desc='Non-first lots copy the result of the first lot of the period (BR-02)'),
-    C('description', 'nvarchar(255)')]),
+    C('period_type', 'varchar(12)', False, check=IN('LOT', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'SUPPLIER_DAY', 'NTH_LOT')),
+    C('n_every', 'smallint', desc='NTH_LOT: every n-th lot of the year (plus the first lot)'),
+    C('counter_period', 'char(1)', check=IN('Y', 'M', 'W', 'D', 'S'),
+      desc='Period of lab.t_lab_frequency_counter the rule reads (lab.fn_lab_period_key); NULL = applies to every lot'),
+    C('applies_to', 'varchar(12)', False, "('ALL')", check=IN('ALL', 'PRODUCTION'),
+      desc='PRODUCTION = Bulk / FG stages only (1/D, 1/nL). Scope of the counter follows the stage: RM/PM/JP item + partner, Bulk/FG item + location + line'),
+    C('refer_from_first', 'bit', False, '((0))', desc='Non-first lots copy the result of the first lot of the period (BR-02)'),
+    C('description', 'nvarchar(255)')],
+  checks=[('n_every_needed', "(period_type = 'NTH_LOT' AND n_every > 1) OR (period_type <> 'NTH_LOT' AND n_every IS NULL)"),
+          ('counter_needed', "(period_type = 'LOT' AND counter_period IS NULL) OR (period_type <> 'LOT' AND counter_period IS NOT NULL)")]),
 T('lab', 'frequency_counter', 'First lot / lot count per scope and period - O(1) frequency decision (BR-01, BR-03)',
   ('natural', ['scope_key', 'period_type', 'period_key']), [
     C('scope_key', 'varchar(60)', False, desc="'P:{item}:{partner}' or 'L:{item}:{location}:{line}'"),
-    C('period_type', 'varchar(10)', False), C('period_key', 'varchar(10)', False),
+    C('period_type', 'char(1)', False, check=IN('Y', 'M', 'W', 'D', 'S')),
+    C('period_key', 'varchar(10)', False, desc='lab.fn_lab_period_key: yyyy / yyyy-MM / yyyy-Www / yyyy-MM-dd'),
     C('first_receipt_id', 'bigint', False), C('first_lot_number', 'nvarchar(50)', False),
     C('first_create_day', 'date', False), C('first_received', 'bit', False, '((0))'),
     C('lot_count', 'int', False)], audit=None),
@@ -211,8 +219,10 @@ T('lab', 'spec', 'Specification version: item x method x stage (x partner) with 
     C('test_report_active', 'bit', False, '((1))'), C('sequence_no', 'smallint'),
     C('effective_from', 'date', False), C('effective_to', 'date', desc='NULL = current version'),
     C('is_active', 'bit', False, '((1))'), C('remark', 'nvarchar(500)'), C('legacy_id', 'uniqueidentifier')],
-  ix=[('current', ['item_id', 'stage_code', 'partner_id'], ['test_method_id', 'frequency_code', 'version_no'], 'is_active = 1 AND effective_to IS NULL'),
-      ('method', ['test_method_id'], None, None)]),
+  ux=[('current', ['item_id', 'stage_code', 'partner_id', 'test_method_id'], 'is_active = 1 AND effective_to IS NULL')],
+  ix=[('method', ['test_method_id'], None, None)],
+  checks=[('effective', 'effective_to IS NULL OR effective_to >= effective_from'),
+          ('limits', 'limit_min IS NULL OR limit_max IS NULL OR limit_min <= limit_max')]),
 T('lab', 'sampling_plan', 'Swab / waste-water sampling plan header (t_sw_swab_plan_header, t_sw_waste_water_sampling_plan)',
   ('seq', 'sampling_plan_id', 'bigint'), [
     C('plan_number', 'nvarchar(30)', False), C('plan_type', 'varchar(10)', False, check=IN('SWAB', 'WW')),
@@ -713,6 +723,8 @@ for t in TABLES:
                 suffix = c['name'].removesuffix('_id')        # FK_<table>_<ref>_<column> when a table refers twice
             name = f"FK_{tn}_{rt['name']}" + (f"_{suffix}" if suffix else '')
             fk_stmts.append(f"ALTER TABLE [{t['schema']}].[{tn}] ADD CONSTRAINT [{name}] FOREIGN KEY ([{c['name']}]) REFERENCES [{rt['schema']}].[{rt['name']}] ([{rpk}]);")
+    for (cn, expr) in t['checks']:
+        w(f"ALTER TABLE [{t['schema']}].[{tn}] ADD CONSTRAINT [CK_{tn}_{cn}] CHECK ({expr});")
     for (p, kc, filt) in t['ux']:
         f_ = f' WHERE {filt}' if filt else ''
         w(f"CREATE UNIQUE NONCLUSTERED INDEX [UX_{tn}_{p}] ON [{t['schema']}].[{tn}] ({', '.join('['+k+']' for k in kc)}){f_};")
@@ -743,6 +755,8 @@ for t in TABLES:
             extra.append('FK → `' + ref + '`')
         if c['name'] in pk_cols(t): extra.insert(0, 'PK')
         md.append(f"| {c['name']} | {c['typ']} | {'Y' if c['null'] else 'N'} | {'; '.join(extra).replace('|', '/')} | {(c['desc'] or '').replace('|', '/')} |")
+    for (cn, expr) in t['checks']:
+        md.append(f"\nCheck `CK_{tn}_{cn}`: `{expr}`")
     if t['temporal']:
         md.append("| valid_from | datetime2(3) | N | GENERATED ALWAYS AS ROW START HIDDEN | System-versioning period start |")
         md.append("| valid_to | datetime2(3) | N | GENERATED ALWAYS AS ROW END HIDDEN | System-versioning period end |")

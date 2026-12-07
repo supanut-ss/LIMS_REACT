@@ -1,0 +1,8450 @@
+{
+ "source": "LIMS_NK_Schema_Reference.md",
+ "legacy_source": "LIMS_AJT_NK/WMS_NEW",
+ "tables": 162,
+ "framework_columns": [
+  "is_repeat",
+  "item_description",
+  "item_number",
+  "item_rm_code",
+  "item_rm_name",
+  "lot_number",
+  "manage_method_item_id",
+  "receive_date",
+  "recheck_round",
+  "remark",
+  "status",
+  "test_by",
+  "test_date"
+ ],
+ "methods": {
+  "chemical_bod": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_chemical_bod",
+     "rows": 108,
+     "columns": [
+      "bod_sample_volume",
+      "bod_dilution",
+      "bod_do_meter_no",
+      "bod_incubator_no",
+      "bod_standard_bottle_in",
+      "bod_standard_bottle_out",
+      "bod_standard_bottle_no",
+      "bod_standard_volume",
+      "bod_standard_dilution",
+      "bod_standard_do0_value",
+      "bod_standard_do0_temp",
+      "bod_standard_do5_value",
+      "bod_standard_do5_temp",
+      "bod_standard_do_diff",
+      "bod_standard_calculate_value",
+      "bod_sample_bottle_no",
+      "bod_sample_do0_value",
+      "bod_sample_do0_temp",
+      "bod_sample_do5_value",
+      "bod_sample_do5_temp",
+      "bod_sample_do_diff",
+      "bod_sample_calculate_value",
+      "bod_blank_bottle_no",
+      "bod_blank_volume",
+      "bod_blank_dilution",
+      "bod_blank_do0_value",
+      "bod_blank_do0_temp",
+      "bod_blank_do5_value",
+      "bod_blank_do5_temp",
+      "bod_blank_do_diff"
+     ],
+     "legacy": [
+      {
+       "control": "WasteWaterLab/ucChemicalBod.ascx.cs",
+       "calculated": [
+        "bod_blank_do_diff",
+        "bod_standard_do_diff",
+        "bod_standard_calculate_value",
+        "bod_sample_do_diff",
+        "bod_sample_calculate_value"
+       ],
+       "result": "bod_sample_calculate_value",
+       "formulas": [
+        "float standard_diff = (float)(standardDo0 - standardDo5);",
+        "float sample_diff = (float)(sampleDo0 - sampleDo5);",
+        "float blank_diff = (float)(blankDo0 - blankDo5);",
+        "float standard_calculate = (float)(standard_diff * StandardDilution / StandardVolume);",
+        "float sample_calculate = (float)(sample_diff * dilution / volume);"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "bod_sample_volume": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_do_meter_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_incubator_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_bottle_in": {
+     "type": "datetime",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_bottle_out": {
+     "type": "datetime",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_bottle_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_volume": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_do0_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_do0_temp": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_do5_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_do5_temp": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_do_diff": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_standard_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_sample_bottle_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_sample_do0_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_sample_do0_temp": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_sample_do5_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_sample_do5_temp": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_sample_do_diff": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_sample_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_bottle_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_volume": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_do0_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_do0_temp": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_do5_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_do5_temp": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bod_blank_do_diff": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "chemical_brix": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_brix",
+     "rows": 0,
+     "columns": [
+      "brix_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalBrixBulk.ascx.cs",
+       "calculated": [],
+       "result": "brix_percent_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_brix",
+     "rows": 0,
+     "columns": [
+      "brix_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalBrixFG.ascx.cs",
+       "calculated": [],
+       "result": "brix_percent_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_brix",
+     "rows": 388,
+     "columns": [
+      "brix_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalBrix.ascx.cs",
+       "calculated": [],
+       "result": "brix_percent_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "brix_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_cod": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_chemical_cod",
+     "rows": 254,
+     "columns": [
+      "cod_sample_volume",
+      "cod_dilution",
+      "cod_curve_0",
+      "cod_curve_15",
+      "cod_curve_30",
+      "cod_curve_45",
+      "cod_curve_60",
+      "cod_curve_90",
+      "cod_curve_r2",
+      "cod_standard_volume",
+      "cod_standard_dilution",
+      "cod_standard_ml_tested",
+      "cod_standard_1",
+      "cod_standard_2",
+      "cod_standard_3",
+      "cod_standard_avg",
+      "cod_sample_ml_tested",
+      "cod_tube1_1",
+      "cod_tube1_2",
+      "cod_tube1_3",
+      "cod_tube1_avg",
+      "cod_tube2_1",
+      "cod_tube2_2",
+      "cod_tube2_3",
+      "cod_tube2_avg",
+      "cod_tube_avg",
+      "cod_calculate_value",
+      "cod_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "WasteWaterLab/ucChemicalCod.ascx.cs",
+       "calculated": [
+        "cod_standard_avg",
+        "cod_tube1_avg",
+        "cod_tube2_avg",
+        "cod_tube_avg",
+        "cod_calculate_value",
+        "cod_percent_value"
+       ],
+       "result": "cod_calculate_value",
+       "formulas": [
+        "float standard_avg = (float)((standard1 + standard2 + standard3) / 3);",
+        "float tube1_avg = (float)((tube1_1 + tube1_2 + tube1_3) / 3);",
+        "float tube2_avg = (float)((tube2_1 + tube2_2 + tube2_3) / 3);",
+        "float tube_avg = (float)((tube1_avg + tube2_avg) / 2);",
+        "float sample_calculate = (float)(tube_avg * dilution / volume);",
+        "float sample_percent = (float)((tube1_avg - tube2_avg) / ((tube1_avg + tube2_avg) / 2) * 100);"
+       ],
+       "rounding": [
+        0,
+        1,
+        3
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "cod_sample_volume": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_curve_0": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_curve_15": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_curve_30": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_curve_45": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_curve_60": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_curve_90": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_curve_r2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_standard_volume": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_standard_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_standard_ml_tested": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_standard_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_standard_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_standard_3": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_standard_avg": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_sample_ml_tested": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube1_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube1_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube1_3": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube1_avg": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube2_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube2_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube2_3": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube2_avg": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_tube_avg": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "cod_percent_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "chemical_dry_basis": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_dry_basis",
+     "rows": 0,
+     "columns": [
+      "db_receiver_no",
+      "db_receiver_weight",
+      "db_receiver_weight_before",
+      "db_receiver_weight_after",
+      "db_percent_value",
+      "db_dry_basis"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalDryBasisBulk.ascx.cs",
+       "calculated": [
+        "db_percent_value",
+        "db_dry_basis"
+       ],
+       "result": "db_dry_basis",
+       "formulas": [
+        "float db_percent_value = ((M1 - M2) / (M1 - M0)) * 100;",
+        "float dry_basis = ((db_percent_value / (100 - db_percent_value)) * 100);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_dry_basis",
+     "rows": 0,
+     "columns": [
+      "db_receiver_no",
+      "db_receiver_weight",
+      "db_receiver_weight_before",
+      "db_receiver_weight_after",
+      "db_percent_value",
+      "db_dry_basis"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalDryBasisFG.ascx.cs",
+       "calculated": [
+        "db_percent_value",
+        "db_dry_basis"
+       ],
+       "result": "db_dry_basis",
+       "formulas": [
+        "float db_percent_value = ((M1 - M2) / (M1 - M0)) * 100;",
+        "float dry_basis = ((db_percent_value / (100 - db_percent_value)) * 100);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_dry_basis",
+     "rows": 33,
+     "columns": [
+      "db_receiver_no",
+      "db_receiver_weight",
+      "db_receiver_weight_before",
+      "db_receiver_weight_after",
+      "db_percent_value",
+      "db_dry_basis"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalDryBasis.ascx.cs",
+       "calculated": [
+        "db_percent_value",
+        "db_dry_basis"
+       ],
+       "result": "db_dry_basis",
+       "formulas": [
+        "float db_percent_value = ((M1 - M2) / (M1 - M0)) * 100;",
+        "float dry_basis = ((db_percent_value / (100 - db_percent_value)) * 100);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "db_receiver_no": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "db_receiver_weight": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "db_receiver_weight_before": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "db_receiver_weight_after": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "db_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "db_dry_basis": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_ds": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_chemical_ds",
+     "rows": 107,
+     "columns": [
+      "ds_sample",
+      "ds_no1_crusible_no",
+      "ds_no1_crusible_weight",
+      "ds_no1_crusible_sample_weight",
+      "ds_no1_ppm_value",
+      "ds_no2_crusible_no",
+      "ds_no2_crusible_weight",
+      "ds_no2_crusible_sample_weight",
+      "ds_no2_ppm_value",
+      "ds_ppm_avg",
+      "ds_final_result"
+     ],
+     "legacy": [
+      {
+       "control": "WasteWaterLab/ucChemicalDs.ascx.cs",
+       "calculated": [
+        "ds_no1_ppm_value",
+        "ds_no2_ppm_value",
+        "ds_ppm_avg",
+        "ds_final_result"
+       ],
+       "result": "ds_final_result",
+       "formulas": [
+        "float result_no1 = (float)((no1_crusible_sample_weight - no1_crusible_weight) / sample * 1000000);",
+        "float result_no2 = (float)((no2_crusible_sample_weight - no2_crusible_weight) / sample * 1000000);",
+        "float result_avg = (result_no1 + result_no2) / 2;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ds_sample": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no1_crusible_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no1_crusible_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no1_crusible_sample_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no1_ppm_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no2_crusible_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no2_crusible_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no2_crusible_sample_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_no2_ppm_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_ppm_avg": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ds_final_result": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "chemical_fat": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_fat",
+     "rows": 893,
+     "columns": [
+      "fat_receiver_no",
+      "fat_receiver_weight",
+      "fat_receiver_weight_before",
+      "fat_receiver_weight_after",
+      "fat_percent_value",
+      "fat_beaker_no"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalFatBulk.ascx.cs",
+       "calculated": [
+        "fat_percent_value"
+       ],
+       "result": "fat_percent_value",
+       "formulas": [
+        "float fat_percent_value = ((M2 - M1) * 100) / M0;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_fat",
+     "rows": 0,
+     "columns": [
+      "fat_receiver_no",
+      "fat_receiver_weight",
+      "fat_receiver_weight_before",
+      "fat_receiver_weight_after",
+      "fat_percent_value",
+      "fat_beaker_no"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalFatFG.ascx.cs",
+       "calculated": [
+        "fat_percent_value"
+       ],
+       "result": "fat_percent_value",
+       "formulas": [
+        "float fat_percent_value = ((M2 - M1) * 100) / M0;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_fat",
+     "rows": 0,
+     "columns": [
+      "fat_receiver_no",
+      "fat_receiver_weight",
+      "fat_receiver_weight_before",
+      "fat_receiver_weight_after",
+      "fat_percent_value",
+      "fat_beaker_no"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalFat.ascx.cs",
+       "calculated": [
+        "fat_percent_value"
+       ],
+       "result": "fat_percent_value",
+       "formulas": [
+        "float fat_percent_value = ((M2 - M1) * 100) / M0;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "fat_receiver_no": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "fat_receiver_weight": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "fat_receiver_weight_before": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "fat_receiver_weight_after": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "fat_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "fat_beaker_no": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_islb": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_islb",
+     "rows": 0,
+     "columns": [
+      "islb_crusible_no",
+      "islb_sample_weight",
+      "islb_weight_before",
+      "islb_weight_after",
+      "islb_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalIslbBulk.ascx.cs",
+       "calculated": [
+        "islb_percent_value"
+       ],
+       "result": "islb_percent_value",
+       "formulas": [
+        "float islb_percent_value = ((C - B) * 100) / A;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_islb",
+     "rows": 0,
+     "columns": [
+      "islb_crusible_no",
+      "islb_sample_weight",
+      "islb_weight_before",
+      "islb_weight_after",
+      "islb_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalIslbFG.ascx.cs",
+       "calculated": [
+        "islb_percent_value"
+       ],
+       "result": "islb_percent_value",
+       "formulas": [
+        "float islb_percent_value = ((C - B) * 100) / A;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_islb",
+     "rows": 77,
+     "columns": [
+      "islb_crusible_no",
+      "islb_sample_weight",
+      "islb_weight_before",
+      "islb_weight_after",
+      "islb_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalIslb.ascx.cs",
+       "calculated": [
+        "islb_percent_value"
+       ],
+       "result": "islb_percent_value",
+       "formulas": [
+        "float islb_percent_value = ((C - B) * 100) / A;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "islb_crusible_no": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "islb_sample_weight": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "islb_weight_before": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "islb_weight_after": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "islb_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_kf": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_kf",
+     "rows": 183,
+     "columns": [
+      "kf_weight_1",
+      "kf_weight_2",
+      "kf_h2o_1",
+      "kf_h2o_2",
+      "kf_h2o_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalKfBulk.ascx.cs",
+       "calculated": [
+        "kf_h2o_avg"
+       ],
+       "result": "kf_h2o_avg",
+       "formulas": [
+        "float avg = (A + B) / 2;"
+       ],
+       "rounding": [
+        4
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_kf",
+     "rows": 0,
+     "columns": [
+      "kf_weight_1",
+      "kf_weight_2",
+      "kf_h2o_1",
+      "kf_h2o_2",
+      "kf_h2o_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalKfFG.ascx.cs",
+       "calculated": [
+        "kf_h2o_avg"
+       ],
+       "result": "kf_h2o_avg",
+       "formulas": [
+        "float avg = (A + B) / 2;"
+       ],
+       "rounding": [
+        4
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_kf",
+     "rows": 645,
+     "columns": [
+      "kf_weight_1",
+      "kf_weight_2",
+      "kf_h2o_1",
+      "kf_h2o_2",
+      "kf_h2o_avg"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalKf.ascx.cs",
+       "calculated": [
+        "kf_h2o_avg"
+       ],
+       "result": "kf_h2o_avg",
+       "formulas": [
+        "float avg = (A + B) / 2;"
+       ],
+       "rounding": [
+        4
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "kf_weight_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "kf_weight_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "kf_h2o_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "kf_h2o_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "kf_h2o_avg": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_lod": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_lod",
+     "rows": 12377,
+     "columns": [
+      "lod_receiver_no",
+      "lod_receiver_weight",
+      "lod_receiver_weight_before",
+      "lod_receiver_weight_after",
+      "lod_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalLodBulk.ascx.cs",
+       "calculated": [
+        "lod_percent_value"
+       ],
+       "result": "lod_percent_value",
+       "formulas": [
+        "float lod_percent_value = ((M1 - M2) * 100) / (M1 - M0);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_lod",
+     "rows": 744,
+     "columns": [
+      "lod_receiver_no",
+      "lod_receiver_weight",
+      "lod_receiver_weight_before",
+      "lod_receiver_weight_after",
+      "lod_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalLodFG.ascx.cs",
+       "calculated": [
+        "lod_percent_value"
+       ],
+       "result": "lod_percent_value",
+       "formulas": [
+        "float lod_percent_value = ((M1 - M2) * 100) / (M1 - M0);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_lod",
+     "rows": 8653,
+     "columns": [
+      "lod_receiver_no",
+      "lod_receiver_weight",
+      "lod_receiver_weight_before",
+      "lod_receiver_weight_after",
+      "lod_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalLod.ascx.cs",
+       "calculated": [
+        "lod_percent_value"
+       ],
+       "result": "lod_percent_value",
+       "formulas": [
+        "float lod_percent_value = ((M1 - M2) * 100) / (M1 - M0);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "lod_receiver_no": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_receiver_weight": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_receiver_weight_before": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_receiver_weight_after": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_moisture": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_moisture",
+     "rows": 0,
+     "columns": [
+      "lod_receiver_no",
+      "lod_receiver_weight",
+      "lod_receiver_weight_before",
+      "lod_receiver_weight_after",
+      "lod_percent_value"
+     ],
+     "legacy": []
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_moisture",
+     "rows": 0,
+     "columns": [
+      "lod_receiver_no",
+      "lod_receiver_weight",
+      "lod_receiver_weight_before",
+      "lod_receiver_weight_after",
+      "lod_percent_value"
+     ],
+     "legacy": []
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_moisture",
+     "rows": 0,
+     "columns": [
+      "lod_receiver_no",
+      "lod_receiver_weight",
+      "lod_receiver_weight_before",
+      "lod_receiver_weight_after",
+      "lod_percent_value"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "lod_receiver_no": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_receiver_weight": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_receiver_weight_before": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_receiver_weight_after": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "lod_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_msg": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_msg",
+     "rows": 11426,
+     "columns": [
+      "msg_sample",
+      "msg_dilution",
+      "msg_value_1",
+      "msg_value_2",
+      "msg_value_avg",
+      "msg_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalMsgBulk.ascx.cs",
+       "calculated": [
+        "msg_value_avg",
+        "msg_percent_value"
+       ],
+       "result": "msg_percent_value",
+       "formulas": [
+        "float Value_avg = (Value_1 + Value_2) / 2;",
+        "float msg_percent_value = (Value_avg * dilution) / (1000 * sample);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_msg",
+     "rows": 124,
+     "columns": [
+      "msg_sample",
+      "msg_dilution",
+      "msg_value_1",
+      "msg_value_2",
+      "msg_value_avg",
+      "msg_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalMsgFG.ascx.cs",
+       "calculated": [
+        "msg_value_avg",
+        "msg_percent_value"
+       ],
+       "result": "msg_percent_value",
+       "formulas": [
+        "float Value_avg = (Value_1 + Value_2) / 2;",
+        "float msg_percent_value = (Value_avg * dilution) / (1000 * sample);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_msg",
+     "rows": 0,
+     "columns": [
+      "msg_sample",
+      "msg_dilution",
+      "msg_value_1",
+      "msg_value_2",
+      "msg_value_avg",
+      "msg_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalMsg.ascx.cs",
+       "calculated": [
+        "msg_value_avg",
+        "msg_percent_value"
+       ],
+       "result": "msg_percent_value",
+       "formulas": [
+        "float Value_avg = (Value_1 + Value_2) / 2;",
+        "float msg_percent_value = (Value_avg * dilution) / (1000 * sample);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "msg_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "msg_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "msg_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "msg_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "msg_value_avg": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "msg_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_nacl": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_nacl",
+     "rows": 1169,
+     "columns": [
+      "mfg_date",
+      "code",
+      "nacl_sample",
+      "nacl_dilution_vf",
+      "nacl_dilution_pp",
+      "nacl_agno3",
+      "nacl_percent_value",
+      "nacl_concentration",
+      "nacl_electrode"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalNaclBulk.ascx.cs",
+       "calculated": [
+        "nacl_percent_value"
+       ],
+       "result": "nacl_percent_value",
+       "formulas": [
+        "float nacl_percent_value = (float)((J * L * 58.44 * H * 100) / (1000 * G * I));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_nacl",
+     "rows": 7439,
+     "columns": [
+      "mfg_date",
+      "code",
+      "nacl_sample",
+      "nacl_dilution_vf",
+      "nacl_dilution_pp",
+      "nacl_agno3",
+      "nacl_percent_value",
+      "nacl_concentration",
+      "nacl_electrode"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalNaclFG.ascx.cs",
+       "calculated": [
+        "nacl_percent_value"
+       ],
+       "result": "nacl_percent_value",
+       "formulas": [
+        "float nacl_percent_value = (float)((J * L * 58.44 * H * 100) / (1000 * G * I));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_nacl",
+     "rows": 1228,
+     "columns": [
+      "mfg_date",
+      "code",
+      "nacl_sample",
+      "nacl_dilution_vf",
+      "nacl_dilution_pp",
+      "nacl_agno3",
+      "nacl_percent_value",
+      "nacl_concentration",
+      "nacl_electrode"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalNacl.ascx.cs",
+       "calculated": [
+        "nacl_percent_value"
+       ],
+       "result": "nacl_percent_value",
+       "formulas": [
+        "float nacl_percent_value = (float)((J * L * 58.44 * H * 100) / (1000 * G * I));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "mfg_date": {
+     "type": "date",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "code": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "nacl_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "nacl_dilution_vf": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "nacl_dilution_pp": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "nacl_agno3": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "nacl_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "nacl_concentration": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "nacl_electrode": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_ntg": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_ntg",
+     "rows": 126,
+     "columns": [
+      "ntg_sample",
+      "ntg_normality_h2so4",
+      "ntg_blank",
+      "ntg_h2so4",
+      "ntg_percent_value",
+      "ntg_ppm_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalNtgBulk.ascx.cs",
+       "calculated": [
+        "ntg_percent_value",
+        "ntg_ppm_value"
+       ],
+       "result": "ntg_percent_value",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100) / (1000 * A));",
+        "float ppm_value = (float)(((D - C) * B * 14.01 * 1000000) / (1000 * A));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_ntg",
+     "rows": 0,
+     "columns": [
+      "ntg_sample",
+      "ntg_normality_h2so4",
+      "ntg_blank",
+      "ntg_h2so4",
+      "ntg_percent_value",
+      "ntg_ppm_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalNtgFG.ascx.cs",
+       "calculated": [
+        "ntg_percent_value",
+        "ntg_ppm_value"
+       ],
+       "result": "ntg_percent_value",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100) / (1000 * A));",
+        "float ppm_value = (float)(((D - C) * B * 14.01 * 1000000) / (1000 * A));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_ntg",
+     "rows": 53,
+     "columns": [
+      "ntg_sample",
+      "ntg_normality_h2so4",
+      "ntg_blank",
+      "ntg_h2so4",
+      "ntg_percent_value",
+      "ntg_ppm_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalNtg.ascx.cs",
+       "calculated": [
+        "ntg_percent_value",
+        "ntg_ppm_value"
+       ],
+       "result": "ntg_percent_value",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100) / (1000 * A));",
+        "float ppm_value = (float)(((D - C) * B * 14.01 * 1000000) / (1000 * A));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_chemical_ntg",
+     "rows": 109,
+     "columns": [
+      "ntg_machine_name",
+      "ntg_sample",
+      "ntg_concentration",
+      "ntg_blank",
+      "ntg_h2so4",
+      "ntg_ppm_value"
+     ],
+     "legacy": [
+      {
+       "control": "WasteWaterLab/ucChemicalNtg.ascx.cs",
+       "calculated": [
+        "ntg_ppm_value"
+       ],
+       "result": "ntg_ppm_value",
+       "formulas": [
+        "float result = (float)((h2so4 - blank) * concentration * 14.01 * 1000000 / (1000 * sample));"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ntg_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ntg_normality_h2so4": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "ntg_blank": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ntg_h2so4": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ntg_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "ntg_ppm_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ntg_machine_name": {
+     "type": "nvarchar(50)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ntg_concentration": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "chemical_oil": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_chemical_oil",
+     "rows": 451,
+     "columns": [
+      "oil_analyzer_no",
+      "oil_standard_value",
+      "oil_standard_ppm_value",
+      "oil_sample_volume",
+      "oil_dilution",
+      "oil_sample_value",
+      "oil_sample_ppm_value"
+     ],
+     "legacy": [
+      {
+       "control": "WasteWaterLab/ucChemicalOil.ascx.cs",
+       "calculated": [
+        "oil_standard_ppm_value",
+        "oil_sample_ppm_value"
+       ],
+       "result": "oil_sample_ppm_value",
+       "formulas": [
+        "float sample_ppm = (float)((sample * dilution) / volume);"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "oil_analyzer_no": {
+     "type": "nchar(10)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "oil_standard_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "oil_standard_ppm_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "oil_sample_volume": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "oil_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "oil_sample_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "oil_sample_ppm_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "chemical_ph": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_ph",
+     "rows": 492,
+     "columns": [
+      "ph_value_1",
+      "ph_value_2",
+      "temp_value_1",
+      "temp_value_2"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalPhBulk.ascx.cs",
+       "calculated": [],
+       "result": "ph_value_1",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_ph",
+     "rows": 7563,
+     "columns": [
+      "ph_value_1",
+      "ph_value_2",
+      "temp_value_1",
+      "temp_value_2"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalPhFG.ascx.cs",
+       "calculated": [],
+       "result": "ph_value_1",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_ph",
+     "rows": 453,
+     "columns": [
+      "ph_value_1",
+      "ph_value_2",
+      "temp_value_1",
+      "temp_value_2"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalPh.ascx.cs",
+       "calculated": [],
+       "result": "ph_value_1",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_chemical_ph",
+     "rows": 451,
+     "columns": [
+      "ph_meter_number",
+      "ph_value",
+      "ph_temp"
+     ],
+     "legacy": [
+      {
+       "control": "WasteWaterLab/ucChemicalPh.ascx.cs",
+       "calculated": [
+        "ph_value"
+       ],
+       "result": "ph_value",
+       "formulas": [],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ph_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "ph_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "temp_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "temp_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "ph_meter_number": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ph_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ph_temp": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "chemical_pt": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_pt",
+     "rows": 0,
+     "columns": [
+      "pt_sample",
+      "pt_normality_h2so4",
+      "pt_blank",
+      "pt_h2so4",
+      "pt_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalPtBulk.ascx.cs",
+       "calculated": [
+        "pt_percent_value"
+       ],
+       "result": "pt_percent_value",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100 * 6.25) / (1000 * A));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_pt",
+     "rows": 0,
+     "columns": [
+      "pt_sample",
+      "pt_normality_h2so4",
+      "pt_blank",
+      "pt_h2so4",
+      "pt_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalPtFG.ascx.cs",
+       "calculated": [
+        "pt_percent_value"
+       ],
+       "result": "pt_percent_value",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100 * 6.25) / (1000 * A));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_pt",
+     "rows": 388,
+     "columns": [
+      "pt_sample",
+      "pt_normality_h2so4",
+      "pt_blank",
+      "pt_h2so4",
+      "pt_percent_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalPt.ascx.cs",
+       "calculated": [
+        "pt_percent_value"
+       ],
+       "result": "pt_percent_value",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100 * 6.25) / (1000 * A));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "pt_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pt_normality_h2so4": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pt_blank": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pt_h2so4": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pt_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_pt_ingredients": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_pt_ingredients",
+     "rows": 0,
+     "columns": [
+      "pti_sample",
+      "pti_normality_h2so4",
+      "pti_blank",
+      "pti_h2so4",
+      "pti_percent_value",
+      "pti_dry_basis",
+      "pti_ingredients"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalPtIngredientsBulk.ascx.cs",
+       "calculated": [
+        "pti_dry_basis",
+        "pti_percent_value",
+        "pti_ingredients"
+       ],
+       "result": "pti_ingredients",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100 * 6.25) / (1000 * A));",
+        "float ingredients = (float)(D * B * 14.01 * 100 * 6.25) / (1000 * A * ((100 - Md) / 100));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_pt_ingredients",
+     "rows": 0,
+     "columns": [
+      "pti_sample",
+      "pti_normality_h2so4",
+      "pti_blank",
+      "pti_h2so4",
+      "pti_percent_value",
+      "pti_dry_basis",
+      "pti_ingredients"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalPtIngredientsFG.ascx.cs",
+       "calculated": [
+        "pti_dry_basis",
+        "pti_percent_value",
+        "pti_ingredients"
+       ],
+       "result": "pti_ingredients",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100 * 6.25) / (1000 * A));",
+        "float ingredients = (float)(D * B * 14.01 * 100 * 6.25) / (1000 * A * ((100 - Md) / 100));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_pt_ingredients",
+     "rows": 33,
+     "columns": [
+      "pti_sample",
+      "pti_normality_h2so4",
+      "pti_blank",
+      "pti_h2so4",
+      "pti_percent_value",
+      "pti_dry_basis",
+      "pti_ingredients"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalPtIngredients.ascx.cs",
+       "calculated": [
+        "pti_dry_basis",
+        "pti_percent_value",
+        "pti_ingredients"
+       ],
+       "result": "pti_ingredients",
+       "formulas": [
+        "float percent_value = (float)(((D - C) * B * 14.01 * 100 * 6.25) / (1000 * A));",
+        "float ingredients = (float)(D * B * 14.01 * 100 * 6.25) / (1000 * A * ((100 - Md) / 100));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "pti_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pti_normality_h2so4": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pti_blank": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pti_h2so4": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pti_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pti_dry_basis": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "pti_ingredients": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_sd": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_sd",
+     "rows": 0,
+     "columns": [
+      "sd_sample",
+      "sd_dilution",
+      "sd_concentration",
+      "sd_hcl",
+      "sd_percent_na2co3"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalSdBulk.ascx.cs",
+       "calculated": [
+        "sd_percent_na2co3"
+       ],
+       "result": "sd_percent_na2co3",
+       "formulas": [
+        "float percent_value = (float)((C * V * 106 * 100) / (W * 2 * 1000));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_sd",
+     "rows": 0,
+     "columns": [
+      "sd_sample",
+      "sd_dilution",
+      "sd_concentration",
+      "sd_hcl",
+      "sd_percent_na2co3"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalSdFG.ascx.cs",
+       "calculated": [
+        "sd_percent_na2co3"
+       ],
+       "result": "sd_percent_na2co3",
+       "formulas": [
+        "float percent_value = (float)((C * V * 106 * 100) / (W * 2 * 1000));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_sd",
+     "rows": 0,
+     "columns": [
+      "sd_sample",
+      "sd_dilution",
+      "sd_concentration",
+      "sd_hcl",
+      "sd_percent_na2co3"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalSd.ascx.cs",
+       "calculated": [
+        "sd_percent_na2co3"
+       ],
+       "result": "sd_percent_na2co3",
+       "formulas": [
+        "float percent_value = (float)((C * V * 106 * 100) / (W * 2 * 1000));"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "sd_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sd_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sd_concentration": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sd_hcl": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sd_percent_na2co3": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "chemical_ss": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_chemical_ss",
+     "rows": 107,
+     "columns": [
+      "ss_sample",
+      "ss_no1_paper_no",
+      "ss_no1_paper_weight",
+      "ss_no1_paper_sample_weight",
+      "ss_no1_ppm_value",
+      "ss_no2_paper_no",
+      "ss_no2_paper_weight",
+      "ss_no2_paper_sample_weight",
+      "ss_no2_ppm_value",
+      "ss_ppm_avg",
+      "ss_final_result"
+     ],
+     "legacy": [
+      {
+       "control": "WasteWaterLab/ucChemicalSs.ascx.cs",
+       "calculated": [
+        "ss_no1_ppm_value",
+        "ss_no2_ppm_value",
+        "ss_ppm_avg",
+        "ss_final_result"
+       ],
+       "result": "ss_final_result",
+       "formulas": [
+        "float result_no1 = (float)((no1_paper_sample_weight - no1_paper_weight) / sample * 1000000);",
+        "float result_no2 = (float)((no2_paper_sample_weight - no2_paper_weight) / sample * 1000000);",
+        "float result_avg = (result_no1 + result_no2) / 2;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ss_sample": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no1_paper_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no1_paper_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no1_paper_sample_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no1_ppm_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no2_paper_no": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no2_paper_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no2_paper_sample_weight": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_no2_ppm_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_ppm_avg": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ss_final_result": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "chemical_tsugar": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_chemical_tsugar",
+     "rows": 15,
+     "columns": [
+      "tsugar_temperature_before",
+      "tsugar_temperature_after",
+      "tsugar_sample",
+      "tsugar_dilution",
+      "tsugar_na2s2o3",
+      "tsugar_blank",
+      "tsugar_mg_glucose",
+      "tsugar_percent_value",
+      "tsugar_dilution_2",
+      "tsugar_ml_tested_1",
+      "tsugar_ml_tested_2"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucChemicalTsugarBulk.ascx.cs",
+       "calculated": [],
+       "result": "tsugar_percent_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_chemical_tsugar",
+     "rows": 0,
+     "columns": [
+      "tsugar_temperature_before",
+      "tsugar_temperature_after",
+      "tsugar_sample",
+      "tsugar_dilution",
+      "tsugar_na2s2o3",
+      "tsugar_blank",
+      "tsugar_mg_glucose",
+      "tsugar_percent_value",
+      "tsugar_dilution_2",
+      "tsugar_ml_tested_1",
+      "tsugar_ml_tested_2"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucChemicalTsugarFG.ascx.cs",
+       "calculated": [],
+       "result": "tsugar_percent_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_chemical_tsugar",
+     "rows": 0,
+     "columns": [
+      "tsugar_temperature_before",
+      "tsugar_temperature_after",
+      "tsugar_sample",
+      "tsugar_dilution",
+      "tsugar_na2s2o3",
+      "tsugar_blank",
+      "tsugar_mg_glucose",
+      "tsugar_percent_value",
+      "tsugar_dilution_2",
+      "tsugar_ml_tested_1",
+      "tsugar_ml_tested_2"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucChemicalTsugar.ascx.cs",
+       "calculated": [],
+       "result": "tsugar_percent_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "tsugar_temperature_before": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_temperature_after": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_na2s2o3": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_blank": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_mg_glucose": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_percent_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_dilution_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_ml_tested_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tsugar_ml_tested_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_bacillus": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_bacillus",
+     "rows": 12266,
+     "columns": [
+      "bcl_myp_colony_count_1",
+      "bcl_myp_colony_count_2",
+      "bcl_myp_use_colony_count_1",
+      "bcl_myp_use_colony_count_2",
+      "bcl_tsba_colony_count_1",
+      "bcl_tsba_colony_count_2",
+      "bcl_calculate_value_1",
+      "bcl_calculate_value_2",
+      "bcl_dilution",
+      "bcl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioBacillusBulk.ascx.cs",
+       "calculated": [
+        "bcl_myp_use_colony_count_1",
+        "bcl_myp_use_colony_count_2",
+        "bcl_calculate_value_1",
+        "bcl_calculate_value_2",
+        "bcl_interprete_value"
+       ],
+       "result": "bcl_interprete_value",
+       "formulas": [
+        "float Avg = (float)((calculate_value1 + calculate_value2) / 2);",
+        "double result = Avg * Dilution;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_bacillus",
+     "rows": 3991,
+     "columns": [
+      "bcl_myp_colony_count_1",
+      "bcl_myp_colony_count_2",
+      "bcl_myp_use_colony_count_1",
+      "bcl_myp_use_colony_count_2",
+      "bcl_tsba_colony_count_1",
+      "bcl_tsba_colony_count_2",
+      "bcl_calculate_value_1",
+      "bcl_calculate_value_2",
+      "bcl_dilution",
+      "bcl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioBacillusFG.ascx.cs",
+       "calculated": [
+        "bcl_myp_use_colony_count_1",
+        "bcl_myp_use_colony_count_2",
+        "bcl_calculate_value_1",
+        "bcl_calculate_value_2",
+        "bcl_interprete_value"
+       ],
+       "result": "bcl_interprete_value",
+       "formulas": [
+        "float Avg = (float)((calculate_value1 + calculate_value2) / 2);",
+        "double result = Avg * Dilution;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_bacillus",
+     "rows": 8059,
+     "columns": [
+      "bcl_myp_colony_count_1",
+      "bcl_myp_colony_count_2",
+      "bcl_myp_use_colony_count_1",
+      "bcl_myp_use_colony_count_2",
+      "bcl_tsba_colony_count_1",
+      "bcl_tsba_colony_count_2",
+      "bcl_calculate_value_1",
+      "bcl_calculate_value_2",
+      "bcl_dilution",
+      "bcl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioBacillus.ascx.cs",
+       "calculated": [
+        "bcl_myp_use_colony_count_1",
+        "bcl_myp_use_colony_count_2",
+        "bcl_calculate_value_1",
+        "bcl_calculate_value_2",
+        "bcl_interprete_value"
+       ],
+       "result": "bcl_interprete_value",
+       "formulas": [
+        "float Avg = (float)((calculate_value1 + calculate_value2) / 2);",
+        "double result = Avg * Dilution;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_bacillus",
+     "rows": 1497,
+     "columns": [
+      "bcl_myp_colony_count_1",
+      "bcl_myp_colony_count_2",
+      "bcl_myp_use_colony_count_1",
+      "bcl_myp_use_colony_count_2",
+      "bcl_tsba_colony_count_1",
+      "bcl_tsba_colony_count_2",
+      "bcl_calculate_value_1",
+      "bcl_calculate_value_2",
+      "bcl_volume_buffer",
+      "bcl_dilution",
+      "bcl_calculate_result",
+      "bcl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioBacillus.ascx.cs",
+       "calculated": [
+        "bcl_myp_use_colony_count_1",
+        "bcl_myp_use_colony_count_2",
+        "bcl_calculate_value_1",
+        "bcl_calculate_value_2",
+        "bcl_calculate_result",
+        "bcl_interprete_value"
+       ],
+       "result": "bcl_interprete_value",
+       "formulas": [
+        "float Avg = (float)((calculate_value1 + calculate_value2) / 2);",
+        "double result = Avg * volume * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "bcl_myp_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_myp_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_myp_use_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_myp_use_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_tsba_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_tsba_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_calculate_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_calculate_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "bcl_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "bcl_calculate_result": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_c_perfringens_cfu": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_c_perfringens_cfu",
+     "rows": 1532,
+     "columns": [
+      "cpfgc_colony_count_1",
+      "cpfgc_colony_count_2",
+      "cpfgc_dilution",
+      "cpfgc_calculate_value",
+      "cpfgc_interprete_value",
+      "cpfgc_colony_choose_1",
+      "cpfgc_colony_choose_2",
+      "cpfgc_colony_use_1",
+      "cpfgc_colony_use_2",
+      "cpfgc_calculate_value_1",
+      "cpfgc_calculate_value_2",
+      "cpfgc_sample"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioCperfringensCfuBulk.ascx.cs",
+       "calculated": [
+        "cpfgc_colony_choose_1",
+        "cpfgc_colony_choose_2",
+        "cpfgc_calculate_value_1",
+        "cpfgc_calculate_value_2",
+        "cpfgc_interprete_value",
+        "cpfgc_calculate_value"
+       ],
+       "result": "cpfgc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((calculate_value1 + calculate_value2) / 2);",
+        "double result = Avg * Dilution * Sample;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_c_perfringens_cfu",
+     "rows": 1238,
+     "columns": [
+      "cpfgc_colony_count_1",
+      "cpfgc_colony_count_2",
+      "cpfgc_dilution",
+      "cpfgc_calculate_value",
+      "cpfgc_interprete_value",
+      "cpfgc_colony_choose_1",
+      "cpfgc_colony_choose_2",
+      "cpfgc_colony_use_1",
+      "cpfgc_colony_use_2",
+      "cpfgc_calculate_value_1",
+      "cpfgc_calculate_value_2",
+      "cpfgc_sample"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioCperfringensCfuFG.ascx.cs",
+       "calculated": [
+        "cpfgc_colony_choose_1",
+        "cpfgc_colony_choose_2",
+        "cpfgc_calculate_value_1",
+        "cpfgc_calculate_value_2",
+        "cpfgc_interprete_value",
+        "cpfgc_calculate_value"
+       ],
+       "result": "cpfgc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((calculate_value1 + calculate_value2) / 2);",
+        "double result = Avg * Dilution * Sample;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_c_perfringens_cfu",
+     "rows": 1884,
+     "columns": [
+      "cpfgc_colony_count_1",
+      "cpfgc_colony_count_2",
+      "cpfgc_dilution",
+      "cpfgc_calculate_value",
+      "cpfgc_interprete_value",
+      "cpfgc_colony_choose_1",
+      "cpfgc_colony_choose_2",
+      "cpfgc_colony_use_1",
+      "cpfgc_colony_use_2",
+      "cpfgc_calculate_value_1",
+      "cpfgc_calculate_value_2",
+      "cpfgc_sample"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioCperfringensCfu.ascx.cs",
+       "calculated": [
+        "cpfgc_colony_choose_1",
+        "cpfgc_colony_choose_2",
+        "cpfgc_calculate_value_1",
+        "cpfgc_calculate_value_2",
+        "cpfgc_interprete_value",
+        "cpfgc_calculate_value"
+       ],
+       "result": "cpfgc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((calculate_value1 + calculate_value2) / 2);",
+        "double result = Avg * Dilution * Sample;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "cpfgc_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_colony_choose_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_colony_choose_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_colony_use_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_colony_use_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_calculate_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_calculate_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgc_sample": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_c_perfringens_nd": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_c_perfringens_nd",
+     "rows": 4579,
+     "columns": [
+      "cpfgn_colony_count_1",
+      "cpfgn_colony_count_2",
+      "cpfgn_dilution",
+      "cpfgn_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioCperfringensNdBulk.ascx.cs",
+       "calculated": [
+        "cpfgn_interprete_value"
+       ],
+       "result": "cpfgn_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_c_perfringens_nd",
+     "rows": 85,
+     "columns": [
+      "cpfgn_colony_count_1",
+      "cpfgn_colony_count_2",
+      "cpfgn_dilution",
+      "cpfgn_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioCperfringensNdFG.ascx.cs",
+       "calculated": [
+        "cpfgn_interprete_value"
+       ],
+       "result": "cpfgn_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_c_perfringens_nd",
+     "rows": 2182,
+     "columns": [
+      "cpfgn_colony_count_1",
+      "cpfgn_colony_count_2",
+      "cpfgn_dilution",
+      "cpfgn_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioCperfringensNd.ascx.cs",
+       "calculated": [
+        "cpfgn_interprete_value"
+       ],
+       "result": "cpfgn_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "cpfgn_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgn_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgn_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "cpfgn_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_clostridium": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_clostridium",
+     "rows": 1407,
+     "columns": [
+      "ctd_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioClostridium.ascx.cs",
+       "calculated": [
+        "ctd_interprete_value"
+       ],
+       "result": "ctd_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ctd_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_clostridium_water": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_clostridium_water",
+     "rows": 481,
+     "columns": [
+      "ctdw_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioClostridiumWater.ascx.cs",
+       "calculated": [
+        "ctdw_interprete_value"
+       ],
+       "result": "ctdw_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ctdw_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_coliform": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_coliform",
+     "rows": 1497,
+     "columns": [
+      "coli_colony_count_1",
+      "coli_colony_count_2",
+      "coli_volume_buffer",
+      "coli_dilution",
+      "coli_calculate_value",
+      "coli_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioColiform.ascx.cs",
+       "calculated": [
+        "coli_calculate_value",
+        "coli_interprete_value"
+       ],
+       "result": "coli_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "coli_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "coli_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "coli_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "coli_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "coli_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "coli_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_coliform_cfu": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_coliform_cfu",
+     "rows": 0,
+     "columns": [
+      "clfc_colony_count_1",
+      "clfc_colony_count_2",
+      "clfc_dilution",
+      "clfc_calculate_value",
+      "clfc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioColiformCfuBulk.ascx.cs",
+       "calculated": [
+        "clfc_calculate_value",
+        "clfc_interprete_value"
+       ],
+       "result": "clfc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_coliform_cfu",
+     "rows": 0,
+     "columns": [
+      "clfc_colony_count_1",
+      "clfc_colony_count_2",
+      "clfc_dilution",
+      "clfc_calculate_value",
+      "clfc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioColiformCfuFG.ascx.cs",
+       "calculated": [
+        "clfc_calculate_value",
+        "clfc_interprete_value"
+       ],
+       "result": "clfc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_coliform_cfu",
+     "rows": 882,
+     "columns": [
+      "clfc_colony_count_1",
+      "clfc_colony_count_2",
+      "clfc_dilution",
+      "clfc_calculate_value",
+      "clfc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioColiformCfu.ascx.cs",
+       "calculated": [
+        "clfc_calculate_value",
+        "clfc_interprete_value"
+       ],
+       "result": "clfc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "clfc_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "clfc_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "clfc_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "clfc_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "clfc_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_coliform_hand": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_coliform_hand",
+     "rows": 508,
+     "columns": [
+      "colih_colony_count_1",
+      "colih_colony_count_2",
+      "colih_volume_buffer",
+      "colih_dilution",
+      "colih_calculate_value",
+      "colih_interprete_value",
+      "colih_plate_no"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioColiformHand.ascx.cs",
+       "calculated": [
+        "colih_calculate_value",
+        "colih_interprete_value"
+       ],
+       "result": "colih_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "colih_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "colih_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "colih_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "colih_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "colih_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "colih_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "colih_plate_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_coliform_mpn": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_coliform_mpn",
+     "rows": 0,
+     "columns": [
+      "clfm_positive_tube_1",
+      "clfm_positive_tube_2",
+      "clfm_positive_tube_3",
+      "clfm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioColiformMpnBulk.ascx.cs",
+       "calculated": [
+        "clfm_interprete_value"
+       ],
+       "result": "clfm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_coliform_mpn",
+     "rows": 0,
+     "columns": [
+      "clfm_positive_tube_1",
+      "clfm_positive_tube_2",
+      "clfm_positive_tube_3",
+      "clfm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioColiformMpnFG.ascx.cs",
+       "calculated": [
+        "clfm_interprete_value"
+       ],
+       "result": "clfm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_coliform_mpn",
+     "rows": 832,
+     "columns": [
+      "clfm_positive_tube_1",
+      "clfm_positive_tube_2",
+      "clfm_positive_tube_3",
+      "clfm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioColiformMpn.ascx.cs",
+       "calculated": [
+        "clfm_interprete_value"
+       ],
+       "result": "clfm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_coliform_mpn",
+     "rows": 481,
+     "columns": [
+      "clfm_positive_tube_1",
+      "clfm_positive_tube_2",
+      "clfm_positive_tube_3",
+      "clfm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioColiformMpn.ascx.cs",
+       "calculated": [
+        "clfm_interprete_value"
+       ],
+       "result": "clfm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "clfm_positive_tube_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "clfm_positive_tube_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "clfm_positive_tube_3": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "clfm_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_coliform_nd": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_coliform_nd",
+     "rows": 0,
+     "columns": [
+      "clfn_colony_count_1",
+      "clfn_colony_count_2",
+      "clfn_dilution",
+      "clfn_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioColiformNdBulk.ascx.cs",
+       "calculated": [
+        "clfn_interprete_value"
+       ],
+       "result": "clfn_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_coliform_nd",
+     "rows": 0,
+     "columns": [
+      "clfn_colony_count_1",
+      "clfn_colony_count_2",
+      "clfn_dilution",
+      "clfn_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioColiformNdFG.ascx.cs",
+       "calculated": [
+        "clfn_interprete_value"
+       ],
+       "result": "clfn_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_coliform_nd",
+     "rows": 174,
+     "columns": [
+      "clfn_colony_count_1",
+      "clfn_colony_count_2",
+      "clfn_dilution",
+      "clfn_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioColiformNd.ascx.cs",
+       "calculated": [
+        "clfn_interprete_value"
+       ],
+       "result": "clfn_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "clfn_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "clfn_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "clfn_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "clfn_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_ecoli": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_ecoli",
+     "rows": 1497,
+     "columns": [
+      "ecl_colony_count_1",
+      "ecl_colony_count_2",
+      "ecl_volume_buffer",
+      "ecl_dilution",
+      "ecl_calculate_value",
+      "ecl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioEcoli.ascx.cs",
+       "calculated": [
+        "ecl_calculate_value",
+        "ecl_interprete_value"
+       ],
+       "result": "ecl_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ecl_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ecl_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ecl_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ecl_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ecl_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "ecl_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_ecoli_cfu": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_ecoli_cfu",
+     "rows": 0,
+     "columns": [
+      "eclc_colony_count_1",
+      "eclc_colony_count_2",
+      "eclc_dilution",
+      "eclc_calculate_value",
+      "eclc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioEcoliCfuBulk.ascx.cs",
+       "calculated": [
+        "eclc_calculate_value",
+        "eclc_interprete_value"
+       ],
+       "result": "eclc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_ecoli_cfu",
+     "rows": 0,
+     "columns": [
+      "eclc_colony_count_1",
+      "eclc_colony_count_2",
+      "eclc_dilution",
+      "eclc_calculate_value",
+      "eclc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioEcoliCfuFG.ascx.cs",
+       "calculated": [
+        "eclc_calculate_value",
+        "eclc_interprete_value"
+       ],
+       "result": "eclc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_ecoli_cfu",
+     "rows": 832,
+     "columns": [
+      "eclc_colony_count_1",
+      "eclc_colony_count_2",
+      "eclc_dilution",
+      "eclc_calculate_value",
+      "eclc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioEcoliCfu.ascx.cs",
+       "calculated": [
+        "eclc_calculate_value",
+        "eclc_interprete_value"
+       ],
+       "result": "eclc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "eclc_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "eclc_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "eclc_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "eclc_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "eclc_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_ecoli_hand": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_ecoli_hand",
+     "rows": 508,
+     "columns": [
+      "eclh_colony_count_1",
+      "eclh_colony_count_2",
+      "eclh_volume_buffer",
+      "eclh_dilution",
+      "eclh_calculate_value",
+      "eclh_interprete_value",
+      "eclh_plate_no"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioEcoliHand.ascx.cs",
+       "calculated": [
+        "eclh_calculate_value",
+        "eclh_interprete_value"
+       ],
+       "result": "eclh_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "eclh_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "eclh_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "eclh_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "eclh_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "eclh_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "eclh_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "eclh_plate_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_ecoli_mpn": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_ecoli_mpn",
+     "rows": 12266,
+     "columns": [
+      "eclm_positive_tube_1",
+      "eclm_positive_tube_2",
+      "eclm_positive_tube_3",
+      "eclm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioEcoliMpnBulk.ascx.cs",
+       "calculated": [
+        "eclm_interprete_value"
+       ],
+       "result": "eclm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_ecoli_mpn",
+     "rows": 5700,
+     "columns": [
+      "eclm_positive_tube_1",
+      "eclm_positive_tube_2",
+      "eclm_positive_tube_3",
+      "eclm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioEcoliMpnFG.ascx.cs",
+       "calculated": [
+        "eclm_interprete_value"
+       ],
+       "result": "eclm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_ecoli_mpn",
+     "rows": 9253,
+     "columns": [
+      "eclm_positive_tube_1",
+      "eclm_positive_tube_2",
+      "eclm_positive_tube_3",
+      "eclm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioEcoliMpn.ascx.cs",
+       "calculated": [
+        "eclm_interprete_value"
+       ],
+       "result": "eclm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_ecoli_mpn",
+     "rows": 481,
+     "columns": [
+      "eclm_positive_tube_1",
+      "eclm_positive_tube_2",
+      "eclm_positive_tube_3",
+      "eclm_mpn",
+      "eclm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioEcoliMpn.ascx.cs",
+       "calculated": [
+        "eclm_mpn",
+        "eclm_interprete_value"
+       ],
+       "result": "eclm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "eclm_positive_tube_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "eclm_positive_tube_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "eclm_positive_tube_3": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "eclm_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "eclm_mpn": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_ecoli_nd": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_ecoli_nd",
+     "rows": 0,
+     "columns": [
+      "ecln_colony_count_1",
+      "ecln_colony_count_2",
+      "ecln_dilution",
+      "ecln_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioEcoliNdBulk.ascx.cs",
+       "calculated": [
+        "ecln_interprete_value"
+       ],
+       "result": "ecln_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_ecoli_nd",
+     "rows": 0,
+     "columns": [
+      "ecln_colony_count_1",
+      "ecln_colony_count_2",
+      "ecln_dilution",
+      "ecln_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioEcoliNdFG.ascx.cs",
+       "calculated": [
+        "ecln_interprete_value"
+       ],
+       "result": "ecln_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_ecoli_nd",
+     "rows": 0,
+     "columns": [
+      "ecln_colony_count_1",
+      "ecln_colony_count_2",
+      "ecln_dilution",
+      "ecln_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioEcoliNd.ascx.cs",
+       "calculated": [
+        "ecln_interprete_value"
+       ],
+       "result": "ecln_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "ecln_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "ecln_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "ecln_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "ecln_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_mold": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_mold",
+     "rows": 0,
+     "columns": [
+      "m_colony_count_1",
+      "m_colony_count_2",
+      "m_dilution",
+      "m_calculate_value",
+      "m_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioMoldBulk.ascx.cs",
+       "calculated": [
+        "m_calculate_value",
+        "m_interprete_value"
+       ],
+       "result": "m_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_mold",
+     "rows": 0,
+     "columns": [
+      "m_colony_count_1",
+      "m_colony_count_2",
+      "m_dilution",
+      "m_calculate_value",
+      "m_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioMoldFG.ascx.cs",
+       "calculated": [
+        "m_calculate_value",
+        "m_interprete_value"
+       ],
+       "result": "m_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_mold",
+     "rows": 52,
+     "columns": [
+      "m_colony_count_1",
+      "m_colony_count_2",
+      "m_dilution",
+      "m_calculate_value",
+      "m_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioMold.ascx.cs",
+       "calculated": [
+        "m_calculate_value",
+        "m_interprete_value"
+       ],
+       "result": "m_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "m_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "m_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "m_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "m_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "m_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_mpn_standard": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_mpn_standard",
+     "rows": 0,
+     "columns": [
+      "pt1",
+      "pt2",
+      "pt3",
+      "mpn"
+     ],
+     "legacy": []
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_mpn_standard",
+     "rows": 0,
+     "columns": [
+      "pt1",
+      "pt2",
+      "pt3",
+      "mpn"
+     ],
+     "legacy": []
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_mpn_standard",
+     "rows": 64,
+     "columns": [
+      "pt1",
+      "pt2",
+      "pt3",
+      "mpn"
+     ],
+     "legacy": []
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_mpn_standard",
+     "rows": 24,
+     "columns": [
+      "pt1",
+      "pt2",
+      "pt3",
+      "mpn"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "pt1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "pt2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "pt3": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "mpn": {
+     "type": "nvarchar(10)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    }
+   },
+   "reference_table": true
+  },
+  "microbio_residue": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_residue",
+     "rows": 481,
+     "columns": [
+      "rcl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioResidue.ascx.cs",
+       "calculated": [
+        "rcl_interprete_value"
+       ],
+       "result": "rcl_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "rcl_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_s_aureus_cfu": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_s_aureus_cfu",
+     "rows": 5547,
+     "columns": [
+      "sac_colony_count_1",
+      "sac_colony_count_2",
+      "sac_dilution",
+      "sac_calculate_value",
+      "sac_interprete_value",
+      "sac_volume"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioSaureusCfuBulk.ascx.cs",
+       "calculated": [
+        "sac_calculate_value",
+        "sac_interprete_value"
+       ],
+       "result": "sac_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = (Avg * Dilution) / Volume;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_s_aureus_cfu",
+     "rows": 956,
+     "columns": [
+      "sac_colony_count_1",
+      "sac_colony_count_2",
+      "sac_dilution",
+      "sac_calculate_value",
+      "sac_interprete_value",
+      "sac_volume"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioSaureusCfuFG.ascx.cs",
+       "calculated": [
+        "sac_calculate_value",
+        "sac_interprete_value"
+       ],
+       "result": "sac_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = (Avg * Dilution) / Volume;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_s_aureus_cfu",
+     "rows": 2867,
+     "columns": [
+      "sac_colony_count_1",
+      "sac_colony_count_2",
+      "sac_dilution",
+      "sac_calculate_value",
+      "sac_interprete_value",
+      "sac_volume"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioSaureusCfu.ascx.cs",
+       "calculated": [
+        "sac_calculate_value",
+        "sac_interprete_value"
+       ],
+       "result": "sac_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = (Avg * Dilution) / Volume;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "sac_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sac_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sac_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sac_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sac_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sac_volume": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_s_aureus_nd": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_s_aureus_nd",
+     "rows": 562,
+     "columns": [
+      "san_colony_count_1",
+      "san_colony_count_2",
+      "san_dilution",
+      "san_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioSaureusNdBulk.ascx.cs",
+       "calculated": [
+        "san_interprete_value"
+       ],
+       "result": "san_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_s_aureus_nd",
+     "rows": 368,
+     "columns": [
+      "san_colony_count_1",
+      "san_colony_count_2",
+      "san_dilution",
+      "san_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioSaureusNdFG.ascx.cs",
+       "calculated": [
+        "san_interprete_value"
+       ],
+       "result": "san_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_s_aureus_nd",
+     "rows": 1720,
+     "columns": [
+      "san_colony_count_1",
+      "san_colony_count_2",
+      "san_dilution",
+      "san_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioSaureusNd.ascx.cs",
+       "calculated": [
+        "san_interprete_value"
+       ],
+       "result": "san_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "san_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "san_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "san_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "san_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_salmonella": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_salmonella",
+     "rows": 6107,
+     "columns": [
+      "smnl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioSalmonellaBulk.ascx.cs",
+       "calculated": [],
+       "result": "smnl_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_salmonella",
+     "rows": 1322,
+     "columns": [
+      "smnl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioSalmonellaFG.ascx.cs",
+       "calculated": [],
+       "result": "smnl_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_salmonella",
+     "rows": 4411,
+     "columns": [
+      "smnl_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioSalmonella.ascx.cs",
+       "calculated": [],
+       "result": "smnl_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_salmonella",
+     "rows": 1407,
+     "columns": [
+      "sm_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioSalmonella.ascx.cs",
+       "calculated": [
+        "sm_interprete_value"
+       ],
+       "result": "sm_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "smnl_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "sm_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_salmonella_hand": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_salmonella_hand",
+     "rows": 508,
+     "columns": [
+      "smh_interprete_value",
+      "smh_plate_no"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioSalmonellaHand.ascx.cs",
+       "calculated": [
+        "smh_interprete_value"
+       ],
+       "result": "smh_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "smh_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "smh_plate_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_salmonella_water": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_salmonella_water",
+     "rows": 481,
+     "columns": [
+      "smw_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioSalmonellaWater.ascx.cs",
+       "calculated": [
+        "smw_interprete_value"
+       ],
+       "result": "smw_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "smw_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_stap": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_stap",
+     "rows": 1407,
+     "columns": [
+      "stp_colony_count_1",
+      "stp_colony_count_2",
+      "stp_volume_buffer",
+      "stp_dilution",
+      "stp_calculate_value",
+      "stp_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioStap.ascx.cs",
+       "calculated": [
+        "stp_calculate_value",
+        "stp_interprete_value"
+       ],
+       "result": "stp_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "stp_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stp_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stp_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stp_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stp_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stp_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_stap_hand": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_stap_hand",
+     "rows": 508,
+     "columns": [
+      "stph_colony_count_1",
+      "stph_colony_count_2",
+      "stph_volume_buffer",
+      "stph_dilution",
+      "stph_calculate_value",
+      "stph_interprete_value",
+      "stph_plate_no"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioStapHand.ascx.cs",
+       "calculated": [
+        "stph_calculate_value",
+        "stph_interprete_value"
+       ],
+       "result": "stph_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "stph_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stph_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stph_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stph_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stph_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stph_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "stph_plate_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_stap_nd": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_stap_nd",
+     "rows": 481,
+     "columns": [
+      "stn_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioStapNd.ascx.cs",
+       "calculated": [
+        "stn_interprete_value"
+       ],
+       "result": "stn_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "stn_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_tpc": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_tpc",
+     "rows": 12266,
+     "columns": [
+      "tpc_colony_count_1",
+      "tpc_colony_count_2",
+      "tpc_dilution",
+      "tpc_calculate_value",
+      "tpc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioTpcBulk.ascx.cs",
+       "calculated": [
+        "tpc_interprete_value",
+        "tpc_calculate_value"
+       ],
+       "result": "tpc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_tpc",
+     "rows": 5700,
+     "columns": [
+      "tpc_colony_count_1",
+      "tpc_colony_count_2",
+      "tpc_dilution",
+      "tpc_calculate_value",
+      "tpc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioTpcFG.ascx.cs",
+       "calculated": [
+        "tpc_interprete_value",
+        "tpc_calculate_value"
+       ],
+       "result": "tpc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_tpc",
+     "rows": 11642,
+     "columns": [
+      "tpc_colony_count_1",
+      "tpc_colony_count_2",
+      "tpc_dilution",
+      "tpc_calculate_value",
+      "tpc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioTpc.ascx.cs",
+       "calculated": [
+        "tpc_interprete_value",
+        "tpc_calculate_value"
+       ],
+       "result": "tpc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_tpc",
+     "rows": 1497,
+     "columns": [
+      "tpc_colony_count_1",
+      "tpc_colony_count_2",
+      "tpc_volume_buffer",
+      "tpc_dilution",
+      "tpc_calculate_value",
+      "tpc_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioTpc.ascx.cs",
+       "calculated": [
+        "tpc_calculate_value",
+        "tpc_interprete_value"
+       ],
+       "result": "tpc_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "tpc_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "tpc_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "tpc_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "tpc_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "tpc_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "tpc_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_tpc_air": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_tpc_air",
+     "rows": 2317,
+     "columns": [
+      "tpca_colony_count",
+      "tpca_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioTpcAir.ascx.cs",
+       "calculated": [
+        "tpca_interprete_value"
+       ],
+       "result": "tpca_interprete_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "tpca_colony_count": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpca_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_tpc_hand": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_tpc_hand",
+     "rows": 508,
+     "columns": [
+      "tpch_colony_count_1",
+      "tpch_colony_count_2",
+      "tpch_volume_buffer",
+      "tpch_dilution",
+      "tpch_calculate_value",
+      "tpch_interprete_value",
+      "tch_plate_no"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioTpcHand.ascx.cs",
+       "calculated": [
+        "tpch_calculate_value",
+        "tpch_interprete_value"
+       ],
+       "result": "tpch_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * volume * Dilution;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "tpch_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpch_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpch_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpch_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpch_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpch_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tch_plate_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_tpc_swab": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_tpc_swab",
+     "rows": 0,
+     "columns": [
+      "tpcs_colony_count_1",
+      "tpcs_colony_count_2",
+      "tpcs_volume",
+      "tpcs_dilution",
+      "tpcs_calculate_value",
+      "tpcs_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioTpcSwabBulk.ascx.cs",
+       "calculated": [
+        "tpcs_calculate_value",
+        "tpcs_interprete_value"
+       ],
+       "result": "tpcs_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_tpc_swab",
+     "rows": 0,
+     "columns": [
+      "tpcs_colony_count_1",
+      "tpcs_colony_count_2",
+      "tpcs_volume",
+      "tpcs_dilution",
+      "tpcs_calculate_value",
+      "tpcs_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioTpcSwabFG.ascx.cs",
+       "calculated": [
+        "tpcs_calculate_value",
+        "tpcs_interprete_value"
+       ],
+       "result": "tpcs_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_tpc_swab",
+     "rows": 0,
+     "columns": [
+      "tpcs_colony_count_1",
+      "tpcs_colony_count_2",
+      "tpcs_volume",
+      "tpcs_dilution",
+      "tpcs_calculate_value",
+      "tpcs_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioTpcSwab.ascx.cs",
+       "calculated": [
+        "tpcs_calculate_value",
+        "tpcs_interprete_value"
+       ],
+       "result": "tpcs_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "tpcs_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tpcs_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tpcs_volume": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tpcs_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tpcs_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "tpcs_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_tpc_water": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_tpc_water",
+     "rows": 482,
+     "columns": [
+      "tpcw_colony_count_1",
+      "tpcw_colony_count_2",
+      "tpcw_dilution",
+      "tpcw_calculate_value",
+      "tpcw_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "SwabLab/ucMicrobioTpcWater.ascx.cs",
+       "calculated": [
+        "tpcw_calculate_value",
+        "tpcw_interprete_value"
+       ],
+       "result": "tpcw_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "float calculate_value = Avg * Dilution;"
+       ],
+       "rounding": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "tpcw_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpcw_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpcw_dilution": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpcw_calculate_value": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "tpcw_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_yeast": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_yeast",
+     "rows": 0,
+     "columns": [
+      "y_colony_count_1",
+      "y_colony_count_2",
+      "y_dilution",
+      "y_calculate_value",
+      "y_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioYeastBulk.ascx.cs",
+       "calculated": [
+        "y_calculate_value",
+        "y_interprete_value"
+       ],
+       "result": "y_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_yeast",
+     "rows": 0,
+     "columns": [
+      "y_colony_count_1",
+      "y_colony_count_2",
+      "y_dilution",
+      "y_calculate_value",
+      "y_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioYeastFG.ascx.cs",
+       "calculated": [
+        "y_calculate_value",
+        "y_interprete_value"
+       ],
+       "result": "y_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_yeast",
+     "rows": 52,
+     "columns": [
+      "y_colony_count_1",
+      "y_colony_count_2",
+      "y_dilution",
+      "y_calculate_value",
+      "y_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioYeast.ascx.cs",
+       "calculated": [
+        "y_calculate_value",
+        "y_interprete_value"
+       ],
+       "result": "y_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "y_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "y_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "y_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "y_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "y_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "microbio_yeast_mold": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_microbio_yeast_mold",
+     "rows": 12264,
+     "columns": [
+      "ym_colony_count_1",
+      "ym_colony_count_2",
+      "ym_dilution",
+      "ym_calculate_value",
+      "ym_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucMicrobioYeastMoldBulk.ascx.cs",
+       "calculated": [
+        "ym_calculate_value",
+        "ym_interprete_value"
+       ],
+       "result": "ym_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_microbio_yeast_mold",
+     "rows": 5696,
+     "columns": [
+      "ym_colony_count_1",
+      "ym_colony_count_2",
+      "ym_dilution",
+      "ym_calculate_value",
+      "ym_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucMicrobioYeastMoldFG.ascx.cs",
+       "calculated": [
+        "ym_calculate_value",
+        "ym_interprete_value"
+       ],
+       "result": "ym_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_microbio_yeast_mold",
+     "rows": 9986,
+     "columns": [
+      "ym_colony_count_1",
+      "ym_colony_count_2",
+      "ym_dilution",
+      "ym_calculate_value",
+      "ym_interprete_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucMicrobioYeastMold.ascx.cs",
+       "calculated": [
+        "ym_calculate_value",
+        "ym_interprete_value"
+       ],
+       "result": "ym_interprete_value",
+       "formulas": [
+        "float Avg = (float)((Rep1 + Rep2) / 2);",
+        "double calculate_value = Avg * Dilution;"
+       ],
+       "rounding": []
+      }
+     ]
+    },
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_yeast_mold",
+     "rows": 676,
+     "columns": [
+      "ym_colony_count_1",
+      "ym_colony_count_2",
+      "ym_volume_buffer",
+      "ym_dilution",
+      "ym_calculate_value",
+      "ym_interprete_value"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "ym_colony_count_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ym_colony_count_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ym_dilution": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ym_calculate_value": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ym_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM",
+      "SWAB_WW"
+     ]
+    },
+    "ym_volume_buffer": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "microbio_yeast_mold_air": {
+   "stages": {
+    "SWAB_WW": {
+     "table": "t_sw_lab_microbio_yeast_mold_air",
+     "rows": 2317,
+     "columns": [
+      "yma_colony_count",
+      "yma_interprete_value"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "yma_colony_count": {
+     "type": "float",
+     "stages": [
+      "SWAB_WW"
+     ]
+    },
+    "yma_interprete_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "SWAB_WW"
+     ]
+    }
+   }
+  },
+  "packing_inspection": {
+   "stages": {
+    "RM": {
+     "table": "t_lims_lab_packing_inspection",
+     "rows": 72579,
+     "columns": [
+      "packing_result"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "packing_result": {
+     "type": "nvarchar(10)",
+     "stages": [
+      "RM"
+     ]
+    }
+   }
+  },
+  "packing_inspection_detail": {
+   "stages": {
+    "RM": {
+     "table": "t_lims_lab_packing_inspection_detail",
+     "rows": 82791,
+     "columns": [
+      "box_id",
+      "dimension_width",
+      "dimension_length",
+      "dimension_height",
+      "dimension_pitch_range",
+      "dimension_conclusion",
+      "art_work",
+      "printing_quality",
+      "joint",
+      "conformity_box",
+      "thinkness_roll_1",
+      "thinkness_roll_2",
+      "thinkness_roll_3",
+      "thinkness_roll_average",
+      "thinkness_roll_gauge_no",
+      "thinkness_bag_front_1",
+      "thinkness_bag_front_2",
+      "thinkness_bag_front_3",
+      "thinkness_bag_front_average",
+      "thinkness_bag_back_1",
+      "thinkness_bag_back_2",
+      "thinkness_bag_back_3",
+      "thinkness_bag_back_average",
+      "thinkness_bag_gauge_no",
+      "shade_of_paper_color",
+      "appearance",
+      "lamination",
+      "seal",
+      "die_cut_style",
+      "paper_quality",
+      "score_line",
+      "assembled_bag",
+      "sealing_strength_left_top",
+      "sealing_strength_left_bottom",
+      "sealing_strength_left_min",
+      "sealing_strength_right_top",
+      "sealing_strength_right_bottom",
+      "sealing_strength_right_min",
+      "sealing_strength_bottom_left",
+      "sealing_strength_bottom_right",
+      "sealing_strength_bottom_min",
+      "sealing_strength_heat_seal_strength_no",
+      "import_by",
+      "import_date",
+      "dimension_long_ts",
+      "dimension_long_ts_cal",
+      "dimension_wide_ts",
+      "dimension_wide_ts_cal",
+      "dimension_high_ts",
+      "dimension_high_ts_cal",
+      "dimension_long_up",
+      "dimension_wide_up",
+      "dimension_high_up",
+      "dimension_high_up_cal",
+      "dimension_long_cube",
+      "dimension_long_cube_cal",
+      "dimension_wide_cube",
+      "dimension_wide_cube_cal",
+      "dimension_high_cube",
+      "dimension_high_cube_cal",
+      "dimension_gusset_left",
+      "dimension_gusset_right",
+      "dimension_long_mm",
+      "dimension_wide_mm",
+      "dimension_high_mm",
+      "dimension_long_cm",
+      "dimension_wide_cm",
+      "dimension_wide_inch",
+      "dimension_high_inch",
+      "dimension_wide_paper_bag",
+      "dimension_long_paper_bag",
+      "dimension_wide_pe_bag",
+      "dimension_long_pe_bag",
+      "dimension_left",
+      "dimension_right",
+      "dimension_wide_quick_meal",
+      "dimension_long_quick_meal",
+      "dimension_high_quick_meal",
+      "dimension_high_quick_meal_cal",
+      "sealing_strength_side_left",
+      "sealing_strength_side_right",
+      "sealing_strength_side_min",
+      "sealing_strength_bottom_front",
+      "sealing_strength_bottom_back",
+      "sealing_strength_bottom_fb_min",
+      "sealing_strength_venting_seal_right",
+      "sealing_strength_venting_seal_min",
+      "sealing_strength_heat_seal_strength_no_2"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "box_id": {
+     "type": "nvarchar(512)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_width": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_length": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_height": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_pitch_range": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_conclusion": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "art_work": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "printing_quality": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "joint": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "conformity_box": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_roll_1": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_roll_2": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_roll_3": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_roll_average": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_roll_gauge_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_front_1": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_front_2": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_front_3": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_front_average": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_back_1": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_back_2": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_back_3": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_back_average": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "thinkness_bag_gauge_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "shade_of_paper_color": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "appearance": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "lamination": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "seal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "die_cut_style": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "paper_quality": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "score_line": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "assembled_bag": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_left_top": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_left_bottom": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_left_min": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_right_top": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_right_bottom": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_right_min": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_bottom_left": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_bottom_right": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_bottom_min": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_heat_seal_strength_no": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "import_by": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "import_date": {
+     "type": "datetime",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_ts": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_ts_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_ts": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_ts_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_ts": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_ts_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_up": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_up": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_up": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_up_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_cube": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_cube_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_cube": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_cube_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_cube": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_cube_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_gusset_left": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_gusset_right": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_mm": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_mm": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_mm": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_cm": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_cm": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_inch": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_inch": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_paper_bag": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_paper_bag": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_pe_bag": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_pe_bag": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_left": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_right": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_wide_quick_meal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_long_quick_meal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_quick_meal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "dimension_high_quick_meal_cal": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_side_left": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_side_right": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_side_min": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_bottom_front": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_bottom_back": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_bottom_fb_min": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_venting_seal_right": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_venting_seal_min": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    },
+    "sealing_strength_heat_seal_strength_no_2": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory",
+     "rows": 66395,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": []
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory",
+     "rows": 3838,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": []
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory",
+     "rows": 76688,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "inspection_appearance_dry": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_appearance_moist": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_liquid": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_concentrated": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_appearance": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_appearance",
+     "rows": 0,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucSensoryAppearanceBulk.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_appearance",
+     "rows": 0,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryAppearanceFG.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_appearance",
+     "rows": 150,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucSensoryAppearance.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "inspection_appearance_dry": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_appearance_moist": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_liquid": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_concentrated": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_checklist": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_checklist",
+     "rows": 51,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": []
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_checklist",
+     "rows": 6,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": []
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_checklist",
+     "rows": 243,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "inspection_appearance_dry": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_appearance_moist": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_weaker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_darker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_weaker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_darker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_weaker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_darker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_liquid": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_concentrated": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_weaker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_darker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_weaker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_darker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_weaker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_darker": {
+     "type": "bit",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_checklist_cook_do": {
+   "stages": {
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_checklist_cook_do",
+     "rows": 6,
+     "columns": [
+      "inspection_appearance",
+      "inspection_smell",
+      "inspection_flavour",
+      "inspection_taste",
+      "inspection_saltiness",
+      "inspection_texture"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "inspection_appearance": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_smell": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_flavour": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_taste": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_saltiness": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_texture": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    }
+   }
+  },
+  "sensory_checklist_quick_meal": {
+   "stages": {
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_checklist_quick_meal",
+     "rows": 2,
+     "columns": [
+      "qm_appearance_homogeneous",
+      "qm_appearance_heterogeneous",
+      "qm_color_lighter",
+      "qm_color_darker",
+      "qm_taste_milder",
+      "qm_taste_richer",
+      "qm_flavour_weaker",
+      "qm_flavour_stronger",
+      "qm_texture_thicker",
+      "qm_texture_thinner"
+     ],
+     "legacy": []
+    }
+   },
+   "columns": {
+    "qm_appearance_homogeneous": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_appearance_heterogeneous": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_color_lighter": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_color_darker": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_taste_milder": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_taste_richer": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_flavour_weaker": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_flavour_stronger": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_texture_thicker": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_texture_thinner": {
+     "type": "bit",
+     "stages": [
+      "FG"
+     ]
+    }
+   }
+  },
+  "sensory_color": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_color",
+     "rows": 0,
+     "columns": [
+      "color_result_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucSensoryColorBulk.ascx.cs",
+       "calculated": [],
+       "result": "color_result_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_color",
+     "rows": 0,
+     "columns": [
+      "color_result_value"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryColorFG.ascx.cs",
+       "calculated": [],
+       "result": "color_result_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_color",
+     "rows": 3372,
+     "columns": [
+      "color_result_value"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucSensoryColor.ascx.cs",
+       "calculated": [],
+       "result": "color_result_value",
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "color_result_value": {
+     "type": "nvarchar(20)",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_color_a": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_color_a",
+     "rows": 703,
+     "columns": [
+      "color_a_value_1",
+      "color_a_value_2",
+      "color_a_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucSensoryColorABulk.ascx.cs",
+       "calculated": [
+        "color_a_value_avg"
+       ],
+       "result": "color_a_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_color_a",
+     "rows": 0,
+     "columns": [
+      "color_a_value_1",
+      "color_a_value_2",
+      "color_a_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryColorAFG.ascx.cs",
+       "calculated": [
+        "color_a_value_avg"
+       ],
+       "result": "color_a_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_color_a",
+     "rows": 1942,
+     "columns": [
+      "color_a_value_1",
+      "color_a_value_2",
+      "color_a_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucSensoryColorA.ascx.cs",
+       "calculated": [
+        "color_a_value_avg"
+       ],
+       "result": "color_a_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "color_a_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "color_a_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "color_a_value_avg": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_color_b": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_color_b",
+     "rows": 482,
+     "columns": [
+      "color_b_value_1",
+      "color_b_value_2",
+      "color_b_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucSensoryColorBBulk.ascx.cs",
+       "calculated": [
+        "color_b_value_avg"
+       ],
+       "result": "color_b_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_color_b",
+     "rows": 0,
+     "columns": [
+      "color_b_value_1",
+      "color_b_value_2",
+      "color_b_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryColorBFG.ascx.cs",
+       "calculated": [
+        "color_b_value_avg"
+       ],
+       "result": "color_b_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_color_b",
+     "rows": 1942,
+     "columns": [
+      "color_b_value_1",
+      "color_b_value_2",
+      "color_b_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucSensoryColorB.ascx.cs",
+       "calculated": [
+        "color_b_value_avg"
+       ],
+       "result": "color_b_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "color_b_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "color_b_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "color_b_value_avg": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_color_l": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_color_l",
+     "rows": 679,
+     "columns": [
+      "color_l_value_1",
+      "color_l_value_2",
+      "color_l_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucSensoryColorLBulk.ascx.cs",
+       "calculated": [
+        "color_l_value_avg"
+       ],
+       "result": "color_l_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_color_l",
+     "rows": 0,
+     "columns": [
+      "color_l_value_1",
+      "color_l_value_2",
+      "color_l_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryColorLFG.ascx.cs",
+       "calculated": [
+        "color_l_value_avg"
+       ],
+       "result": "color_l_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_color_l",
+     "rows": 2222,
+     "columns": [
+      "color_l_value_1",
+      "color_l_value_2",
+      "color_l_value_avg"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucSensoryColorL.ascx.cs",
+       "calculated": [
+        "color_l_value_avg"
+       ],
+       "result": "color_l_value_avg",
+       "formulas": [
+        "float value_avg = (value1 + value2) / 2;"
+       ],
+       "rounding": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "columns": {
+    "color_l_value_1": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "color_l_value_2": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "color_l_value_avg": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_cook_do": {
+   "stages": {
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_cook_do",
+     "rows": 36790,
+     "columns": [
+      "inspection_appearance",
+      "inspection_smell",
+      "inspection_flavour",
+      "inspection_taste",
+      "inspection_saltiness",
+      "inspection_texture"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryCookDo.ascx.cs",
+       "calculated": [
+        "inspection_appearance",
+        "inspection_smell",
+        "inspection_flavour",
+        "inspection_taste",
+        "inspection_saltiness",
+        "inspection_texture"
+       ],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "inspection_appearance": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_smell": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_flavour": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_taste": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_saltiness": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "inspection_texture": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    }
+   }
+  },
+  "sensory_flavor": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_flavor",
+     "rows": 0,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucSensoryFlavorBulk.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_flavor",
+     "rows": 0,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryFlavorFG.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_flavor",
+     "rows": 150,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucSensoryFlavor.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "inspection_appearance_dry": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_appearance_moist": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_liquid": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_concentrated": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_odour": {
+   "stages": {
+    "BULK": {
+     "table": "t_lims_bulk_lab_sensory_odour",
+     "rows": 0,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "LabBulk/AscxControl/ucSensoryOdourBulk.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_odour",
+     "rows": 0,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryOdourFG.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    },
+    "RM": {
+     "table": "t_lims_lab_sensory_odour",
+     "rows": 150,
+     "columns": [
+      "inspection_appearance_dry",
+      "inspection_appearance_moist",
+      "inspection_color_weaker",
+      "inspection_color_darker",
+      "inspection_odour_weaker",
+      "inspection_odour_darker",
+      "inspection_taste_weaker",
+      "inspection_taste_darker",
+      "solution_appearance_liquid",
+      "solution_appearance_concentrated",
+      "solution_color_weaker",
+      "solution_color_darker",
+      "solution_odour_weaker",
+      "solution_odour_darker",
+      "solution_taste_weaker",
+      "solution_taste_darker"
+     ],
+     "legacy": [
+      {
+       "control": "Lab/AscxControl/ucSensoryOdour.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "inspection_appearance_dry": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_appearance_moist": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "inspection_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_liquid": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_appearance_concentrated": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_color_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_odour_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_weaker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    },
+    "solution_taste_darker": {
+     "type": "float",
+     "stages": [
+      "BULK",
+      "FG",
+      "RM"
+     ]
+    }
+   }
+  },
+  "sensory_quick_meal": {
+   "stages": {
+    "FG": {
+     "table": "t_lims_fg_lab_sensory_quick_meal",
+     "rows": 270,
+     "columns": [
+      "qaqc_scan_fg_id",
+      "qm_appearance_homogeneous",
+      "qm_appearance_heterogeneous",
+      "qm_color_lighter",
+      "qm_color_darker",
+      "qm_taste_milder",
+      "qm_taste_richer",
+      "qm_flavour_weaker",
+      "qm_flavour_stronger",
+      "qm_texture_thicker",
+      "qm_texture_thinner"
+     ],
+     "legacy": [
+      {
+       "control": "LabFG/AscxControl/ucSensoryQuickMeal.ascx.cs",
+       "calculated": [],
+       "result": null,
+       "formulas": [],
+       "rounding": []
+      }
+     ]
+    }
+   },
+   "columns": {
+    "qaqc_scan_fg_id": {
+     "type": "uniqueidentifier",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_appearance_homogeneous": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_appearance_heterogeneous": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_color_lighter": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_color_darker": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_taste_milder": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_taste_richer": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_flavour_weaker": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_flavour_stronger": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_texture_thicker": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    },
+    "qm_texture_thinner": {
+     "type": "float",
+     "stages": [
+      "FG"
+     ]
+    }
+   }
+  }
+ }
+}
