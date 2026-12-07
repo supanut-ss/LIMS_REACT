@@ -24,7 +24,12 @@ INSERT @object VALUES
     (N'lab.t_lab_test_run'), (N'lab.t_lab_test_measurement'), (N'lab.v_lab_receipt_history'), (N'lab.v_lab_test'),
     (N'lab.v_lab_document_review'), (N'lab.v_lab_queue_wh_receive'), (N'lab.v_lab_queue_wh_supervisor'), (N'lab.v_lab_queue_qc_center'),
     (N'lab.v_lab_queue_qmr'), (N'lab.v_lab_queue_tester'), (N'lab.v_lab_queue_reviewer'), (N'lab.v_lab_queue_supervisor'),
-    (N'lab.v_lab_queue_coa_review'), (N'lab.v_lab_lot_trace');
+    (N'lab.v_lab_queue_coa_review'), (N'lab.v_lab_lot_trace'),
+    -- phase 6 (Bulk / FG / process-control queues, PC data check, WMS outbox)
+    (N'lab.v_lab_queue_bulk_prod_receive'), (N'lab.v_lab_queue_bulk_prod_supervisor'), (N'lab.v_lab_queue_bulk_qc_center'),
+    (N'lab.v_lab_queue_bulk_qmr'), (N'lab.v_lab_queue_fg_prod_receive'), (N'lab.v_lab_queue_fg_prod_supervisor'),
+    (N'lab.v_lab_queue_fg_qc_center'), (N'lab.v_lab_queue_fg_qmr'), (N'lab.v_lab_queue_pc_test'), (N'lab.v_lab_queue_pc_approval'),
+    (N'lab.v_lab_pc_spec_missing'), (N'intg.t_intg_outbox'), (N'intg.v_intg_outbox_admin');
 
 DECLARE @label TABLE (column_name sysname PRIMARY KEY, en nvarchar(200) NOT NULL, th nvarchar(200) NOT NULL);
 INSERT @label VALUES
@@ -260,7 +265,20 @@ INSERT @label VALUES
     (N'run_status',           N'Run Status',              N'สถานะรอบ'),
     (N'replicate_no',         N'Replicate',               N'ซ้ำที่'),
     (N'value_number',         N'Value',                   N'ค่า'),
-    (N'value_text',           N'Value Text',              N'ค่า (ข้อความ)');
+    (N'value_text',           N'Value Text',              N'ค่า (ข้อความ)'),
+    -- production / outbox (phase 6)
+    (N'receive_year',         N'Receive Year',            N'ปีที่รับ'),
+    (N'outbox_id',            N'Outbox ID',               N'รหัสรายการส่ง'),
+    (N'event_type',           N'Event',                   N'เหตุการณ์'),
+    (N'aggregate_id',         N'Reference ID',            N'รหัสอ้างอิง'),
+    (N'idempotency_key',      N'Idempotency Key',         N'คีย์ป้องกันส่งซ้ำ'),
+    (N'payload_json',         N'Payload',                 N'ข้อมูลที่ส่ง'),
+    (N'outbox_status',        N'Send Status',             N'สถานะการส่ง'),
+    (N'attempts',             N'Attempts',                N'จำนวนครั้งที่ส่ง'),
+    (N'next_attempt_date',    N'Next Attempt',            N'ส่งครั้งถัดไป'),
+    (N'last_error',           N'Last Error',              N'ข้อผิดพลาดล่าสุด'),
+    (N'sent_date',            N'Sent Date',               N'วันที่ส่งสำเร็จ'),
+    (N'age_minutes',          N'Age (min)',               N'อายุรายการ (นาที)');
 
 DECLARE @wanted TABLE (resource_group nvarchar(50), resource_name nvarchar(50), PRIMARY KEY (resource_group, resource_name));
 INSERT @wanted

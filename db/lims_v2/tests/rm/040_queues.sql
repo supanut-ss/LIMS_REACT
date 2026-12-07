@@ -90,7 +90,11 @@ INSERT @case VALUES
     (6, 'QC_COA',     N'zt_wh',    @itemfilter, 0),    -- the step filter keeps QC_SUPERVISOR rows out
     (7, 'QMR',        N'zt_wh',    @itemfilter, 1),
     (8, 'TESTER',     N'zt_none',  @itemfilter, 1),    -- lab queues are not scoped by location
-    (9, 'WH_SUPERVISOR', N'zt_none', @itemfilter, 0);  -- warehouse queues are
+    (9, 'WH_SUPERVISOR', N'zt_none', @itemfilter, 0),  -- warehouse queues are
+    (10, 'WH_RECEIVE', N'zt_admin',
+         N'{"items":[{"field":"lot_number","operator":"startsWith","value":"ZTQ-WHR"},{"field":"lot_number","operator":"doesNotContain","value":"-B"}]}', 1),
+    (11, 'WH_RECEIVE', N'zt_admin',
+         N'{"items":[{"field":"lot_number","operator":"startsWith","value":"ZTQ-WHR"},{"field":"lot_number","operator":"doesNotEqual","value":"ZTQ-WHR-A"}]}', 1);
 DECLARE @no int, @queue varchar(30), @usr nvarchar(40), @filter nvarchar(max), @expected int;
 DECLARE c CURSOR LOCAL FAST_FORWARD FOR SELECT no, queue, usr, filter, expected FROM @case ORDER BY no;
 OPEN c; FETCH NEXT FROM c INTO @no, @queue, @usr, @filter, @expected;
@@ -107,6 +111,11 @@ CLOSE c; DEALLOCATE c;
 
 EXEC lab.usp_lab_queue_get @in_vchQueue = 'NOPE', @in_vchUserId = N'zt_wh', @out_intRowCount = @n OUTPUT, @out_vchMessage = @msg OUTPUT, @out_intErrorCode = @err OUTPUT;
 IF @err <> 50401 INSERT @fail (msg) VALUES (CONCAT(N'unknown queue: expected 50401, got ', @err));
+-- an operator the SP cannot apply is refused, never ignored (the grid would show unfiltered rows under an active filter)
+SET @filter = N'{"items":[{"field":"lot_number","operator":"matchesRegex","value":"ZTQ"}]}';
+EXEC lab.usp_lab_queue_get @in_vchQueue = 'WH_RECEIVE', @in_vchUserId = N'zt_admin', @in_vchFilterModel = @filter,
+     @out_intRowCount = @n OUTPUT, @out_vchMessage = @msg OUTPUT, @out_intErrorCode = @err OUTPUT;
+IF @err <> 50203 INSERT @fail (msg) VALUES (CONCAT(N'unknown filter operator: expected 50203, got ', @err, N' ', @msg));
 EXEC lab.usp_lab_queue_get @in_vchOperation = N'DELETE', @in_vchQueue = 'QMR', @in_vchUserId = N'zt_wh', @out_intRowCount = @n OUTPUT, @out_vchMessage = @msg OUTPUT, @out_intErrorCode = @err OUTPUT;
 IF @err <> 50400 INSERT @fail (msg) VALUES (CONCAT(N'write operation on a queue: expected 50400, got ', @err));
 

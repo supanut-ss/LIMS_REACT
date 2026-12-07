@@ -69,7 +69,21 @@ END
     }
     $procs | Wait-Process -Timeout 120 -ErrorAction SilentlyContinue
     $running = @($procs | Where-Object { -not $_.HasExited })
-    if ($running.Count) { $running | Stop-Process -Force -ErrorAction SilentlyContinue; throw "$($running.Count) session(s) did not finish in 120 s" }
+    if ($running.Count) {
+        # how far did the stuck processes get, and what does the server see of the sqlcmd sessions?
+        $done = for ($s = 1; $s -le $Sessions; $s++) {
+            if (-not $procs[$s - 1].HasExited) {
+                $n = @(Invoke-Q "SELECT COUNT(*) FROM lab.t_lab_receipt WHERE lot_number LIKE N'S$s-%';")[0]
+                "session $s (pid $($procs[$s - 1].Id)): $n of $Calls receipts committed"
+            }
+        }
+        $srv = Invoke-Q ("SELECT CONCAT(s.session_id, ' ', s.status, ' db=', DB_NAME(s.database_id), ' open_tran=', s.open_transaction_count, " +
+                         "' last_end=', CONVERT(varchar(23), s.last_request_end_time, 121), ' req=', ISNULL(r.status, '-'), ' wait=', ISNULL(r.wait_type, '-')) " +
+                         "FROM sys.dm_exec_sessions s LEFT JOIN sys.dm_exec_requests r ON r.session_id = s.session_id " +
+                         "WHERE s.program_name LIKE 'SQLCMD%' AND s.session_id <> @@SPID;")
+        $running | Stop-Process -Force -ErrorAction SilentlyContinue
+        throw "$($running.Count) session(s) did not finish in 120 s | $($done -join '; ') | server: $(if ($srv) { $srv -join '; ' } else { 'no sqlcmd session' })"
+    }
     $bad = @($procs | Where-Object { $_.ExitCode -ne 0 })
     if ($bad.Count) { throw "$($bad.Count) session(s) failed: $((Get-ChildItem $work -Filter '*.txt' | Get-Content) -join ' ')" }
 
