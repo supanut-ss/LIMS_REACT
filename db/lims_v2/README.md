@@ -12,6 +12,9 @@ Development runs on **LocalDB** `(localdb)\MSSQLLocalDB`, database **`LIMS2`**, 
 # same, plus demo/test data
 .\db\lims_v2\scripts\Reset-LimsLocalDb.ps1 -WithTestData
 
+# + realistic volume (10 k lots, 58 k tests) for execution-plan / timing tests (tests/rm/060 is skipped without it)
+.\db\lims_v2\scripts\Reset-LimsLocalDb.ps1 -WithTestData -WithVolumeData
+
 # run the DB tests against the existing LIMS2
 .\db\lims_v2\scripts\Test-LimsDb.ps1
 ```
@@ -55,12 +58,13 @@ Login: `POST http://localhost:5290/v1/api/login` with `application_license`, `us
 | `security/` | database roles (`010_app_role.sql`: `lims_app`, append-only action log) | idempotent; servers add the app user to the role (`ALTER ROLE lims_app ADD MEMBER ...`) |
 | `seed/` (`310_lab_test_method.sql` is generated: `docs/new_version/tools/gen_lab_method_seed.py`) | `NNN_<schema>_<what>.sql` | idempotent `MERGE` on natural keys; a second run changes 0 rows. `0xx` = `sec` (module menus `031`-`039` run before the grant file `040`, which also holds the screen grants; combobox `05x`; resources `060`), `1xx` = `mst`, `2xx` = `wf` |
 | `testdata/NN_<module>/` | demo / test data | DEV only, loaded with `-WithTestData`; the number orders the modules by dependency (`10_mst` before `30_lab`) |
-| `tests/` | assertion scripts | `.sql`: `RAISERROR(..., 16, 1)` on failure, `PRINT 'PASS ...'` on success; `.ps1` (concurrency): gets `-Server -Database`, exit code 0 = pass |
+| `volume/` | realistic volume for plan / timing tests | DEV only, loaded with `-WithVolumeData` (after `testdata`) |
+| `tests/` | assertion scripts | `.sql`: `RAISERROR(..., 16, 1)` on failure, `PRINT 'PASS ...'` on success; `.ps1` (concurrency, plans): gets `-Server -Database`, exit code 0 = pass, 2 = SKIP |
 | `config/` | examples for local service configuration | no real secrets |
 | `scripts/` | `Reset-LimsLocalDb.ps1`, `Test-LimsDb.ps1`, `Set-LimsDevSecurity.ps1`, `New-LimsLocalGatewayConfig.ps1` | LocalDB / DEV only |
 | `.local/` | dev credentials, generated gateway config | git-ignored, never commit |
 
-Run order of `Reset-LimsLocalDb.ps1`: drop `LIMS2` → baseline → `functions` → `views` → `procedures` → `security` → `seed` → dev security → `testdata` (optional) → `tests`.
+Run order of `Reset-LimsLocalDb.ps1`: drop `LIMS2` → baseline → `functions` → `views` → `procedures` → `security` → `seed` → dev security → `testdata` (optional) → `volume` (optional) → `tests`.
 Inside a folder files run in path order, so prefix a number (`010_`, `020_`) when one file depends on another.
 
 ## Optional modules

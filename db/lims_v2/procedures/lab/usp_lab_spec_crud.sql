@@ -15,9 +15,9 @@
                   written on the old row besides update_by / update_date) and inserts version_no + 1.
                   No business column changed -> no new version. Key columns cannot change (that is another spec).
      DELETE     = deactivate the current version (is_active = 0, effective_to = today); history stays
-   Writes are static SQL so they work through ownership chaining while lims_app has no direct INSERT / UPDATE /
-   DELETE on lab.t_lab_spec (security/010_app_role.sql). SELECT builds dynamic SQL only from the column names of
-   lab.v_lab_spec (QUOTENAME) and passes every value as a parameter.
+   Writes are static SQL so they work through ownership chaining while lims_app has no direct INSERT / UPDATE on
+   lab.t_lab_spec (security/010_app_role.sql). SELECT: mst.usp_com_grid_build turns the grid filter / sort into SQL
+   with column names of lab.v_lab_spec only (QUOTENAME) and every value read from the JSON parameter.
    ===================================================================================== */
 CREATE OR ALTER PROCEDURE lab.usp_lab_spec_crud
     @in_vchOperation    nvarchar(10)   = N'SELECT',
@@ -50,118 +50,18 @@ BEGIN
         BEGIN
             DECLARE @page int = CASE WHEN ISNULL(@in_intPage, 1) < 1 THEN 1 ELSE @in_intPage END;
             DECLARE @size int = CASE WHEN ISNULL(@in_intPageSize, 25) < 1 THEN 25 WHEN @in_intPageSize > 1000 THEN 1000 ELSE @in_intPageSize END;
-            DECLARE @cols TABLE (name sysname PRIMARY KEY);
-            INSERT @cols SELECT name FROM sys.columns WHERE object_id = OBJECT_ID(N'lab.v_lab_spec');
-
-            DECLARE @where nvarchar(max) = N' WHERE 1 = 1';
+            DECLARE @where nvarchar(max) = N' WHERE 1 = 1', @grid_where nvarchar(max), @order nvarchar(max), @filter nvarchar(max);
             IF @in_bitCurrentOnly = 1      SET @where += N' AND is_current = 1';
             IF @in_intItemId IS NOT NULL   SET @where += N' AND item_id = @item';
             IF @in_vchStageCode IS NOT NULL SET @where += N' AND stage_code = @stage';
 
-            /* Filter model, normalized to {"items":[{"field","operator","value","values"}],"quickFilterValues":[...]}.
-               It arrives in two shapes: MUI camelCase (items / field / value, quickFilterValues array) when called directly,
-               and PascalCase from BS-API-Core, which re-serializes its DataGridFilterModel (Items / Field / Value,
-               QuickFilterValues or QuickFilter as one string). JSON paths are case-sensitive, so both are read. */
-            DECLARE @filter nvarchar(max) = NULL;
-            IF ISJSON(@in_vchFilterModel) = 1
-            BEGIN
-                DECLARE @items nvarchar(max) = (
-                    SELECT COALESCE(JSON_VALUE(i.value, '$.field'), JSON_VALUE(i.value, '$.Field')) AS field,
-                           COALESCE(JSON_VALUE(i.value, '$.operator'), JSON_VALUE(i.value, '$.Operator')) AS operator,
-                           COALESCE(JSON_VALUE(i.value, '$.value'), JSON_VALUE(i.value, '$.Value')) AS value,
-                           JSON_QUERY(COALESCE(JSON_QUERY(i.value, '$.value'), JSON_QUERY(i.value, '$.Value'))) AS [values]
-                    FROM OPENJSON(COALESCE(JSON_QUERY(@in_vchFilterModel, '$.items'), JSON_QUERY(@in_vchFilterModel, '$.Items'), N'[]')) i
-                    ORDER BY CAST(i.[key] AS int)
-                    FOR JSON PATH, INCLUDE_NULL_VALUES);
-                DECLARE @quick nvarchar(max) = COALESCE(JSON_QUERY(@in_vchFilterModel, '$.quickFilterValues'),
-                                                        JSON_QUERY(@in_vchFilterModel, '$.QuickFilterValues'));
-                IF @quick IS NULL
-                    SET @quick = (SELECT N'[' + STRING_AGG(N'"' + STRING_ESCAPE(w.value, 'json') + N'"', N',') + N']'
-                                  FROM STRING_SPLIT(COALESCE(JSON_VALUE(@in_vchFilterModel, '$.QuickFilterValues'),
-                                                             JSON_VALUE(@in_vchFilterModel, '$.QuickFilter'),
-                                                             JSON_VALUE(@in_vchFilterModel, '$.quickFilter')), N' ') w
-                                  WHERE LTRIM(w.value) <> N'');
-                SET @filter = CONCAT(N'{"items":', ISNULL(@items, N'[]'), N',"quickFilterValues":', ISNULL(@quick, N'[]'), N'}');
-            END
-
-            /* filter items: the column must be a column of the view, the value is read from the JSON parameter */
-            IF @filter IS NOT NULL
-            BEGIN
-                DECLARE @i int, @field sysname, @opr nvarchar(30), @col nvarchar(300), @v nvarchar(200), @esc nvarchar(400);
-                DECLARE f CURSOR LOCAL FAST_FORWARD FOR
-                    SELECT CAST([key] AS int), JSON_VALUE(value, '$.field'), JSON_VALUE(value, '$.operator')
-                    FROM OPENJSON(@filter, '$.items')
-                    WHERE JSON_VALUE(value, '$.value') IS NOT NULL OR JSON_QUERY(value, '$.values') IS NOT NULL
-                       OR JSON_VALUE(value, '$.operator') IN (N'isEmpty', N'isNotEmpty');   -- MUI sends empty items while typing
-                OPEN f; FETCH NEXT FROM f INTO @i, @field, @opr;
-                WHILE @@FETCH_STATUS = 0
-                BEGIN
-                    IF EXISTS (SELECT 1 FROM @cols WHERE name = @field)
-                    BEGIN
-                        SET @col = QUOTENAME(@field);
-                        SET @v = N'JSON_VALUE(@filter, ''$.items[' + CAST(@i AS nvarchar(10)) + N'].value'')';
-                        SET @esc = N'REPLACE(REPLACE(REPLACE(' + @v + N', ''['', ''[[]''), ''%'', ''[%]''), ''_'', ''[_]'')';
-                        SET @where += CASE @opr
-                            WHEN N'contains'   THEN N' AND ' + @col + N' LIKE N''%'' + ' + @esc + N' + N''%'''
-                            WHEN N'startsWith' THEN N' AND ' + @col + N' LIKE ' + @esc + N' + N''%'''
-                            WHEN N'endsWith'   THEN N' AND ' + @col + N' LIKE N''%'' + ' + @esc
-                            WHEN N'equals'     THEN N' AND ' + @col + N' = ' + @v
-                            WHEN N'is'         THEN N' AND ' + @col + N' = ' + @v
-                            WHEN N'='          THEN N' AND ' + @col + N' = ' + @v
-                            WHEN N'!='         THEN N' AND ' + @col + N' <> ' + @v
-                            WHEN N'not'        THEN N' AND ' + @col + N' <> ' + @v
-                            WHEN N'>'          THEN N' AND ' + @col + N' > ' + @v
-                            WHEN N'after'      THEN N' AND ' + @col + N' > ' + @v
-                            WHEN N'>='         THEN N' AND ' + @col + N' >= ' + @v
-                            WHEN N'onOrAfter'  THEN N' AND ' + @col + N' >= ' + @v
-                            WHEN N'<'          THEN N' AND ' + @col + N' < ' + @v
-                            WHEN N'before'     THEN N' AND ' + @col + N' < ' + @v
-                            WHEN N'<='         THEN N' AND ' + @col + N' <= ' + @v
-                            WHEN N'onOrBefore' THEN N' AND ' + @col + N' <= ' + @v
-                            WHEN N'isEmpty'    THEN N' AND ' + @col + N' IS NULL'
-                            WHEN N'isNotEmpty' THEN N' AND ' + @col + N' IS NOT NULL'
-                            WHEN N'isAnyOf'    THEN N' AND ' + @col + N' IN (SELECT value FROM OPENJSON(@filter, ''$.items['
-                                                    + CAST(@i AS nvarchar(10)) + N'].values''))'
-                            ELSE N'' END;
-                    END
-                    FETCH NEXT FROM f INTO @i, @field, @opr;
-                END
-                CLOSE f; DEALLOCATE f;
-
-                -- quick filter: every word must match one of the text columns
-                DECLARE @q int;
-                DECLARE qf CURSOR LOCAL FAST_FORWARD FOR SELECT CAST([key] AS int) FROM OPENJSON(@filter, '$.quickFilterValues');
-                OPEN qf; FETCH NEXT FROM qf INTO @q;
-                WHILE @@FETCH_STATUS = 0
-                BEGIN
-                    SET @esc = N'N''%'' + REPLACE(REPLACE(REPLACE(JSON_VALUE(@filter, ''$.quickFilterValues[' + CAST(@q AS nvarchar(10))
-                             + N']''), ''['', ''[[]''), ''%'', ''[%]''), ''_'', ''[_]'') + N''%''';
-                    SET @where += N' AND (item_number LIKE ' + @esc + N' OR item_name LIKE ' + @esc + N' OR method_code LIKE ' + @esc
-                                + N' OR test_item_name LIKE ' + @esc + N' OR partner_name LIKE ' + @esc + N')';
-                    FETCH NEXT FROM qf INTO @q;
-                END
-                CLOSE qf; DEALLOCATE qf;
-            END
-
-            /* MUI sort model (columns of the view only, each once), then the default order for the columns not sorted yet */
-            DECLARE @sort TABLE (seq int IDENTITY PRIMARY KEY, field sysname, dir nvarchar(5));
-            INSERT @sort (field, dir)
-            SELECT s.field, CASE WHEN s.sort = 'desc' THEN N' DESC' ELSE N' ASC' END
-            FROM (SELECT COALESCE(x.field, x.field_p) AS field, LOWER(COALESCE(x.sort, x.sort_p)) AS sort, CAST(j.[key] AS int) AS k
-                  FROM OPENJSON(CASE WHEN ISJSON(@in_vchSortModel) = 1 THEN @in_vchSortModel ELSE N'[]' END) j
-                  CROSS APPLY OPENJSON(j.value) WITH (field sysname '$.field', sort varchar(4) '$.sort',      -- MUI
-                                                      field_p sysname '$.Field', sort_p varchar(4) '$.Sort') x  -- BS-API-Core
-                 ) s
-            WHERE EXISTS (SELECT 1 FROM @cols c WHERE c.name = s.field)
-            ORDER BY s.k;
-            INSERT @sort (field, dir)
-            SELECT d.field, d.dir
-            FROM (VALUES (1, N'item_number', N' ASC'), (2, N'stage_code', N' ASC'), (3, N'sequence_no', N' ASC'), (4, N'method_code', N' ASC'),
-                         (5, N'version_no', N' DESC'), (6, N'spec_id', N' ASC')) d (n, field, dir)
-            WHERE NOT EXISTS (SELECT 1 FROM @sort s WHERE s.field = d.field)
-            ORDER BY d.n;
-            DELETE s FROM @sort s WHERE EXISTS (SELECT 1 FROM @sort x WHERE x.field = s.field AND x.seq < s.seq);
-            DECLARE @order nvarchar(max) = (SELECT STRING_AGG(QUOTENAME(field) + dir, N', ') WITHIN GROUP (ORDER BY seq) FROM @sort);
+            /* grid filter / sort (both JSON shapes, columns of the view only, values as parameters) */
+            EXEC mst.usp_com_grid_build @in_vchObject = N'lab.v_lab_spec',
+                 @in_vchFilterModel = @in_vchFilterModel, @in_vchSortModel = @in_vchSortModel,
+                 @in_vchDefaultOrder = N'item_number, stage_code, sequence_no, method_code, version_no DESC, spec_id',
+                 @in_vchQuickColumns = N'item_number, item_name, method_code, test_item_name, partner_name',
+                 @out_vchWhere = @grid_where OUTPUT, @out_vchOrder = @order OUTPUT, @out_vchFilter = @filter OUTPUT;
+            SET @where += @grid_where;
 
             DECLARE @sql nvarchar(max) = N'SELECT @n = COUNT(*) FROM lab.v_lab_spec' + @where;
             DECLARE @params nvarchar(200) = N'@item int, @stage varchar(10), @filter nvarchar(max), @n int OUTPUT';

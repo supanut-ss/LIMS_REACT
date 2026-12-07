@@ -18,7 +18,13 @@ INSERT @object VALUES
     (N'wf.t_wf_workflow'), (N'wf.t_wf_workflow_step'), (N'wf.t_wf_transition'), (N'wf.v_wf_definition'), (N'wf.v_wf_lot_history'),
     -- phase 4 (the spec grid in SP mode uses the columns of lab.v_lab_spec)
     (N'lab.t_lab_test_method'), (N'lab.t_lab_test_parameter'), (N'lab.t_lab_frequency_rule'), (N'lab.t_lab_mpn_reference'),
-    (N'lab.v_lab_spec'), (N'lab.v_lab_spec_current'), (N'lab.v_lab_test_form');
+    (N'lab.v_lab_spec'), (N'lab.v_lab_spec_current'), (N'lab.v_lab_test_form'),
+    -- phase 5 (lab execution tables, base views, queues)
+    (N'lab.t_lab_receipt'), (N'lab.t_lab_sample'), (N'lab.t_lab_sample_part'), (N'lab.t_lab_document_review'), (N'lab.t_lab_test'),
+    (N'lab.t_lab_test_run'), (N'lab.t_lab_test_measurement'), (N'lab.v_lab_receipt_history'), (N'lab.v_lab_test'),
+    (N'lab.v_lab_document_review'), (N'lab.v_lab_queue_wh_receive'), (N'lab.v_lab_queue_wh_supervisor'), (N'lab.v_lab_queue_qc_center'),
+    (N'lab.v_lab_queue_qmr'), (N'lab.v_lab_queue_tester'), (N'lab.v_lab_queue_reviewer'), (N'lab.v_lab_queue_supervisor'),
+    (N'lab.v_lab_queue_coa_review'), (N'lab.v_lab_lot_trace');
 
 DECLARE @label TABLE (column_name sysname PRIMARY KEY, en nvarchar(200) NOT NULL, th nvarchar(200) NOT NULL);
 INSERT @label VALUES
@@ -192,7 +198,69 @@ INSERT @label VALUES
     (N'sequence_no',          N'Sequence',                N'ลำดับ'),
     (N'effective_from',       N'Effective From',          N'มีผลตั้งแต่'),
     (N'effective_to',         N'Effective To',            N'สิ้นสุด'),
-    (N'is_current',           N'Current Version',         N'เวอร์ชันปัจจุบัน');
+    (N'is_current',           N'Current Version',         N'เวอร์ชันปัจจุบัน'),
+    -- lab execution (phase 5)
+    (N'receipt_id',           N'Receipt',                 N'ใบรับ'),
+    (N'receipt_status',       N'Receipt Status',          N'สถานะใบรับ'),
+    (N'receipt_step_code',    N'Receipt Step',            N'ขั้นตอนใบรับ'),
+    (N'receive_date',         N'Receive Date',            N'วันที่รับ'),
+    (N'inbound_order_number', N'Inbound Order',           N'เลขที่ใบสั่งรับ'),
+    (N'external_lot',         N'Supplier Lot',            N'ล็อตผู้จำหน่าย'),
+    (N'qty_received',         N'Quantity',                N'จำนวนที่รับ'),
+    (N'mfg_date',             N'Mfg Date',                N'วันที่ผลิต'),
+    (N'expiry_date',          N'Expiry Date',             N'วันหมดอายุ'),
+    (N'manufacturer_id',      N'Manufacturer',            N'ผู้ผลิต'),
+    (N'manufacturer_name',    N'Manufacturer Name',       N'ชื่อผู้ผลิต'),
+    (N'line_code',            N'Line',                    N'ไลน์ผลิต'),
+    (N'shift_code',           N'Shift',                   N'กะ'),
+    (N'parent_receipt_id',    N'Bulk Lot Receipt',        N'ใบรับล็อต Bulk'),
+    (N'refer_receipt_id',     N'Refer Lot Receipt',       N'ใบรับล็อตอ้างอิง'),
+    (N'sampling_plan_item_id', N'Sampling Point',         N'จุดเก็บตัวอย่าง'),
+    (N'seq_in_year',          N'Lot No. in Year',         N'ลำดับล็อตในปี'),
+    (N'chk_appearance',       N'Appearance Issue',        N'ลักษณะผิดปกติ'),
+    (N'chk_contaminant',      N'Contaminant',             N'พบสิ่งปนเปื้อน'),
+    (N'chk_metal',            N'Metal',                   N'พบโลหะ'),
+    (N'coa_status',           N'COA Status',              N'สถานะ COA'),
+    (N'analysis_status',      N'Analysis Status',         N'สถานะการวิเคราะห์'),
+    (N'tests_total',          N'Tests',                   N'จำนวนการทดสอบ'),
+    (N'tests_closed',         N'Tests Closed',            N'ทดสอบเสร็จ'),
+    (N'tests_failed',         N'Tests Failed',            N'ไม่ผ่าน'),
+    (N'is_hold',              N'Hold',                    N'พักไว้'),
+    (N'qmr_status',           N'QMR Status',              N'สถานะ QMR'),
+    (N'qmr_by',               N'QMR By',                  N'QMR โดย'),
+    (N'qmr_date',             N'QMR Date',                N'วันที่ QMR'),
+    (N'current_step_id',      N'Current Step',            N'ขั้นตอนปัจจุบัน'),
+    (N'legacy_table',         N'Legacy Table',            N'ตารางระบบเดิม'),
+    (N'sample_id',            N'Sample',                  N'ตัวอย่าง'),
+    (N'sample_number',        N'Sample Number',           N'เลขที่ตัวอย่าง'),
+    (N'plate_no',             N'Plate No.',               N'หมายเลขเพลท'),
+    (N'qc_center_status',     N'QC Center Status',        N'สถานะ QC Center'),
+    (N'scan_by',              N'Scanned By',              N'ผู้สแกน'),
+    (N'scan_date',            N'Scan Date',               N'วันที่สแกน'),
+    (N'document_review_id',   N'COA Review',              N'การตรวจ COA'),
+    (N'review_type',          N'Review Type',             N'ประเภทการตรวจ'),
+    (N'review_result',        N'Review Result',           N'ผลการตรวจ'),
+    (N'test_id',              N'Test',                    N'การทดสอบ'),
+    (N'test_origin',          N'Origin',                  N'ที่มา'),
+    (N'retest_of_id',         N'Retest Of',               N'ทดสอบซ้ำของ'),
+    (N'refer_test_id',        N'Refer Test',              N'ผลอ้างอิงจาก'),
+    (N'result_text',          N'Result Text',             N'ผล (ข้อความ)'),
+    (N'result_qualifier',     N'Qualifier',               N'สัญลักษณ์ผล'),
+    (N'judgement',            N'Judgement',               N'ผลการตัดสิน'),
+    (N'due_date',             N'Due Date',                N'กำหนดเสร็จ'),
+    (N'spec_version_no',      N'Spec Version',            N'เวอร์ชันสเปก'),
+    (N'test_step_code',       N'Test Step',               N'ขั้นตอนการทดสอบ'),
+    (N'trace_key',            N'Key',                     N'คีย์'),
+    (N'test_run_id',          N'Test Run',                N'รอบการทดสอบ'),
+    (N'run_no',               N'Run No.',                 N'รอบที่'),
+    (N'is_repeat',            N'Repeat',                  N'ทดสอบซ้ำ'),
+    (N'test_by',              N'Tested By',               N'ผู้ทดสอบ'),
+    (N'test_date',            N'Test Date',               N'วันที่ทดสอบ'),
+    (N'run_source',           N'Source',                  N'แหล่งข้อมูล'),
+    (N'run_status',           N'Run Status',              N'สถานะรอบ'),
+    (N'replicate_no',         N'Replicate',               N'ซ้ำที่'),
+    (N'value_number',         N'Value',                   N'ค่า'),
+    (N'value_text',           N'Value Text',              N'ค่า (ข้อความ)');
 
 DECLARE @wanted TABLE (resource_group nvarchar(50), resource_name nvarchar(50), PRIMARY KEY (resource_group, resource_name));
 INSERT @wanted
@@ -205,10 +273,15 @@ IF EXISTS (SELECT 1 FROM @object WHERE OBJECT_ID(object_name) IS NULL)
 BEGIN RAISERROR(N'060_sec_resource: an object in @object does not exist', 16, 1); RETURN; END
 
 DECLARE @missing nvarchar(max) =
-    (SELECT STRING_AGG(w.resource_group + N'.' + w.resource_name, N', ')
-     FROM @wanted w WHERE NOT EXISTS (SELECT 1 FROM @label l WHERE l.column_name = w.resource_name));
+    (SELECT STRING_AGG(CAST(x.resource_name AS nvarchar(max)), N', ') WITHIN GROUP (ORDER BY x.resource_name)
+     FROM (SELECT DISTINCT w.resource_name FROM @wanted w
+           WHERE NOT EXISTS (SELECT 1 FROM @label l WHERE l.column_name = w.resource_name)) x);
 IF @missing IS NOT NULL
-BEGIN RAISERROR(N'060_sec_resource: no label for %s', 16, 1, @missing); RETURN; END
+BEGIN
+    PRINT CONCAT(N'columns without label: ', @missing);
+    RAISERROR(N'060_sec_resource: some columns have no label - see the list above', 16, 1);
+    RETURN;
+END
 
 MERGE sec.t_com_resource AS t
 USING (

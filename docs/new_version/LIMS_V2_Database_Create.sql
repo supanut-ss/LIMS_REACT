@@ -3606,7 +3606,7 @@ ALTER TABLE [lab].[t_lab_test] ADD CONSTRAINT [DF_t_lab_test_create_date] DEFAUL
 CREATE NONCLUSTERED INDEX [IX_t_lab_test_sample] ON [lab].[t_lab_test] ([sample_id]) INCLUDE ([spec_id], [judgement]);
 CREATE NONCLUSTERED INDEX [IX_t_lab_test_receipt] ON [lab].[t_lab_test] ([receipt_id]) INCLUDE ([spec_id], [judgement]);
 CREATE NONCLUSTERED INDEX [IX_t_lab_test_spec] ON [lab].[t_lab_test] ([spec_id]);
-CREATE NONCLUSTERED INDEX [IX_t_lab_test_queue] ON [lab].[t_lab_test] ([current_step_id], [create_date]) INCLUDE ([receipt_id], [sample_id], [spec_id]) WHERE judgement IS NULL;
+CREATE NONCLUSTERED INDEX [IX_t_lab_test_queue] ON [lab].[t_lab_test] ([current_step_id], [due_date], [create_date]) INCLUDE ([receipt_id], [sample_id], [spec_id]) WHERE judgement IS NULL;
 CREATE NONCLUSTERED INDEX [IX_t_lab_test_legacy] ON [lab].[t_lab_test] ([legacy_id]) WHERE legacy_id IS NOT NULL;
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'One test of a sample against a spec version (9 legacy analysis/process-control test tables)', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'lab', @level1type=N'TABLE', @level1name=N't_lab_test', @level2type=N'COLUMN', @level2name=N'test_id';

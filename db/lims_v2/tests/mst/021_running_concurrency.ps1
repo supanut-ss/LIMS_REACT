@@ -50,18 +50,23 @@ END
         $outFile = Join-Path $work "out_$s.txt"
         $errFile = Join-Path $work "err_$s.txt"
         $procs += Start-Process -FilePath 'sqlcmd' -PassThru -NoNewWindow `
-            -ArgumentList @('-S', "`"$Server`"", '-E', '-b', '-I', '-d', $Database, '-i', "`"$script`"") `
+            -ArgumentList @('-S', "`"$Server`"", '-E', '-b', '-I', '-l', '30', '-d', $Database, '-i', "`"$script`"") `
             -RedirectStandardOutput $outFile -RedirectStandardError $errFile
         $null = $procs[-1].Handle      # keep the handle, otherwise ExitCode is empty after the process ended
     }
     $procs | Wait-Process -Timeout 120 -ErrorAction SilentlyContinue
     $running = @($procs | Where-Object { -not $_.HasExited })
     if ($running.Count) {
-        # report what the sessions wait on before giving up (blocking chain / deadlock victim)
+        # report what the sessions wait on before giving up (blocking chain / deadlock victim), the sqlcmd sessions the
+        # server sees, and how far each stuck process got (numbers printed so far)
         $diag = Invoke-Q ("SELECT CONCAT(r.session_id, ' ', r.status, ' ', r.wait_type, ' blocked_by=', r.blocking_session_id) " +
                           "FROM sys.dm_exec_requests r WHERE r.database_id = DB_ID() AND r.session_id <> @@SPID;")
+        $sessions = Invoke-Q "SELECT CONCAT(COUNT(*), ' sqlcmd session(s) connected') FROM sys.dm_exec_sessions WHERE program_name LIKE 'SQLCMD%' AND session_id <> @@SPID;"
+        $progress = for ($s = 1; $s -le $Sessions; $s++) {
+            if (-not $procs[$s - 1].HasExited) { "session $s printed $(@(Get-Content (Join-Path $work "out_$s.txt") -ErrorAction SilentlyContinue).Count) line(s)" }
+        }
         $running | Stop-Process -Force -ErrorAction SilentlyContinue
-        throw "$($running.Count) session(s) still running after 120 s: $($diag -join '; ')"
+        throw "$($running.Count) session(s) still running after 120 s: $($diag -join '; ') | $($sessions -join ' ') | $($progress -join '; ')"
     }
     $bad = @($procs | Where-Object { $_.ExitCode -ne 0 })
     if ($bad.Count) {

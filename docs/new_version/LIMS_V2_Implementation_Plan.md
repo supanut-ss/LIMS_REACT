@@ -279,6 +279,25 @@ Risk: access to the legacy source code is needed for `calc_code` - if it is not 
 
 ### Phase 5 - RM / PM inbound QC (reference flow)
 
+**Status 2026-12-07: DB work done on LocalDB** - DoD met (lot life-cycle replay, tests, queue plans and timing on 10 k lots).
+
+| Item | Result |
+|---|---|
+| Workflows | `seed/220_wf_rm_receipt.sql`: `RM_RECEIPT` (WH_RECEIVE → WH_SUPERVISOR → QC_CENTER → IN_LAB (system) → QMR → RELEASED / QUARANTINED, DELETE → DELETED; `SUBMIT_DIRECT` to QMR for items without QC; QMR `RECHECK_ANALYSIS` / `RECHECK_COA` back to IN_LAB), `COA_REVIEW_QC`, `COA_REVIEW_QA`. New guards `REMARK_IF_FLAGGED`, `NO_QC_REQUIRED`, `REFER_LOT_RECEIVED` (BR-03), `RESULTS_COMPLETE`; e-sign on QMR and supervisor COA decisions. 10 screens under RM / PM Inbound QC (`034_sec_menu_rm.sql`), each step group edits only its step screen |
+| Frequency counter | `lab.fn_lab_receipt_periods` (scope + Y/M/W/S/D keys of a receipt), `lab.usp_lab_frequency_register` (design section 6.2: `UPDLOCK, HOLDLOCK`, same-day tie-break on lot number, frozen once received, `seq_in_year`, idempotent), `lab.usp_lab_frequency_unregister` (delete: count - 1, next first lot chosen again, empty counter removed), `lab.usp_lab_frequency_mark_received` (QC Center receive), `lab.fn_lab_frequency_state` (is_first / first lot / first_received / lot_count per period - the data BR-01/02/03 read, one seek per period) |
+| Roll-up | `lab.usp_lab_rollup_receipt`: **recounts** the receipt's tests (one seek on `IX_t_lab_test_receipt`, tests superseded by a retest do not count) and COA reviews instead of adding deltas (design section 6.4) - the counters cannot drift; OUTPUT = what the C# QMR decider reads + `results_complete` |
+| Views | base views `v_lab_receipt_history`, `v_lab_test`, `v_lab_document_review`; queues `v_lab_queue_wh_receive`, `_wh_supervisor`, `_qc_center`, `_qmr`, `_tester`, `_reviewer`, `_supervisor`, `_coa_review`; `v_lab_lot_trace`. The queue views start from the step row (literal workflow / step codes) and **FORCESEEK into the filtered queue index**: with the step known only through a join, the optimizer scanned `t_lab_test` for the page query (1,177 reads, ~40 ms) - found by the plan test, now an index seek |
+| Index change | `IX_t_lab_test_queue` key = (`current_step_id`, `due_date`, `create_date`) = the queue's sort order, so a page reads 50 rows instead of looking up every open test |
+| Scoped queues (D3) | **decided: enhanced SP mode** - `lab.usp_lab_queue_get @in_vchQueue`: the view, step filter and scope flag come from a table in the procedure. BR-14 as legacy applies it: **only the warehouse queues are scoped** (receiver / supervisor see their mapped warehouses; no mapping = nothing), lab queues are not; ADMIN sees all. The scope is materialized in a temp table - an `@all = 1 OR location_id IN (scope view)` predicate cost ~0.5 s on 10 k lots |
+| Shared grid helper | `mst.usp_com_grid_build` (filter / sort → SQL with column names of the object only and values as parameters, both JSON shapes); `lab.usp_lab_spec_crud` now uses it as well |
+| Test data | `testdata/40_rm/010_rm_lots.sql`: 8 demo lots, one or more in every RM_RECEIPT step, created like the API would (running number, CREATE log, counters, QC Center sample + tests from the current specs, COA review, roll-up) |
+| Volume data | `volume/010_volume_rm.sql` (`Reset-LimsLocalDb.ps1 -WithVolumeData`): 10,000 lots over 2024-2026, 58 k tests, 5 k COA reviews, 5 % open, all registered in the counters. Not part of a normal reset |
+| DB tests | `tests/rm/010_rm_workflow.sql` (exact contracts), `020_frequency_counter.sql` (first lot per Y/M/W/S/D incl. tie-break and freeze, scopes, seq_in_year, BR-03 data, unregister incl. a received first lot, idempotency), `021_frequency_concurrency.ps1` (6 sessions × 20 receipts: no lost count, seq 1..120 unique, one first), `030_rollup.sql` (8 steps incl. retest and QC/QA COA), `040_queues.sql` (only open work per step; scope: mapped / ADMIN / unmapped, lab queues unscoped), `050_rm_lifecycle.sql` (**DoD replay**: 17 actions, each a defined transition; final statuses; queues empty; counters; lot trace; outbox), `060_queue_plans.ps1` (actual plans of page **and** count use the filtered index; page + count ≤ 50 ms for views and for the procedure as ADMIN and as a scoped user: max 16.7 ms on 10 k lots; SKIP without volume data). `Test-LimsDb.ps1`: exit code 2 = SKIP |
+
+Open: (1) the C# parts stay with the API phase - test plan (BR-01/02 which specs apply, design section 6.3), QMR auto decision (BR-05), guards, the transition engine; (2) the warehouse scope of production / swab queues comes with phases 6 / 8; (3) `mst/021_running_concurrency.ps1` hung twice in ~10 full runs right after a rebuild (one sqlcmd client process did not finish, the server showed no request) - not reproduced since `-l 30` and the diagnostics (session progress, connected sessions) were added; (4) `seq_in_year` of later lots is not renumbered when a lot is deleted (as legacy).
+
+Original deliverables:
+
 Tables: `lab.t_lab_receipt`, `t_lab_sample`, `t_lab_sample_part`, `t_lab_document_review`, `t_lab_test`, `t_lab_test_run`, `t_lab_test_measurement`, `t_lab_frequency_counter`; `intg.t_intg_inbox`, `t_intg_outbox`; `wf.t_wf_action_log`.
 
 | Deliverable | Detail |
@@ -428,7 +447,7 @@ DoD for each optional module: same checklist as §5, plus one document of the mo
 |---:|---|---|---|
 | D1 | Copy platform tables `rpt`, `imp`, `noti` (structure only) into the LIMS database? | phase 1 | yes (alignment doc §5 #1) |
 | D2 | Database name | phase 0 | **decided: `LIMS2`** (LocalDB and servers) |
-| D3 | Scoped queues: enhanced SP mode or views + client scope | phase 5 | enhanced SP mode |
+| D3 | Scoped queues: enhanced SP mode or views + client scope | phase 5 | **decided: enhanced SP mode** (`lab.usp_lab_queue_get`, phase 5) |
 | D4 | COA print: Jasper or DinkToPdf | phase 7 | Jasper |
 | D5 | Migration tool after baseline freeze: DbUp or EF Core migrations | phase 10 | DbUp (SQL-first, matches DB-first approach) |
 | D6 | During the LocalDB period, run platform services on the host (`dotnet run`) or use SQL Server in Docker? | phase 1 | host `dotnet run` (LocalDB is not reachable from containers) |
