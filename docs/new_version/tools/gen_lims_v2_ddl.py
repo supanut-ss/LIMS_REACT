@@ -319,7 +319,7 @@ T('lab', 'test', 'One test of a sample against a spec version (9 legacy analysis
   ix=[('sample', ['sample_id'], ['spec_id', 'judgement'], None),
       ('receipt', ['receipt_id'], ['spec_id', 'judgement'], None),
       ('spec', ['spec_id'], None, None),
-      ('queue', ['current_step_id', 'create_date'], ['receipt_id', 'sample_id', 'spec_id'], 'judgement IS NULL'),
+      ('queue', ['current_step_id', 'due_date', 'create_date'], ['receipt_id', 'sample_id', 'spec_id'], 'judgement IS NULL'),   # = queue sort order (phase 5 plan test)
       ('legacy', ['legacy_id'], None, 'legacy_id IS NOT NULL')]),
 T('lab', 'test_run', 'Worksheet attempt of a test (repeat / recheck round)',
   ('seq', 'test_run_id', 'bigint'), [

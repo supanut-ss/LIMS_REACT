@@ -597,7 +597,7 @@ One test of a sample against a spec version (9 legacy analysis/process-control t
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
 
-Indexes: `IX_t_lab_test_sample (sample_id) INCLUDE (spec_id, judgement)` · `IX_t_lab_test_receipt (receipt_id) INCLUDE (spec_id, judgement)` · `IX_t_lab_test_spec (spec_id)` · `IX_t_lab_test_queue (current_step_id, create_date) INCLUDE (receipt_id, sample_id, spec_id) WHERE judgement IS NULL` · `IX_t_lab_test_legacy (legacy_id) WHERE legacy_id IS NOT NULL`
+Indexes: `IX_t_lab_test_sample (sample_id) INCLUDE (spec_id, judgement)` · `IX_t_lab_test_receipt (receipt_id) INCLUDE (spec_id, judgement)` · `IX_t_lab_test_spec (spec_id)` · `IX_t_lab_test_queue (current_step_id, due_date, create_date) INCLUDE (receipt_id, sample_id, spec_id) WHERE judgement IS NULL` · `IX_t_lab_test_legacy (legacy_id) WHERE legacy_id IS NOT NULL`
 
 ### `lab.t_lab_test_run`
 

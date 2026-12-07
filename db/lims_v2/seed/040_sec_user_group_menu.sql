@@ -52,7 +52,16 @@ INSERT @screen_grant VALUES
     (N'REVIEWER',      N'/lab/test/review',  1, 0, 1, 0),
     (N'QC_SUPERVISOR', N'/lab/test/approve', 1, 0, 1, 0),
     -- phase 4: specifications are maintained by the QC supervisor (methods / frequencies / MPN: ADMIN, others view)
-    (N'QC_SUPERVISOR', N'/lab-config/spec',  1, 1, 1, 1);
+    (N'QC_SUPERVISOR', N'/lab-config/spec',  1, 1, 1, 1),
+    -- phase 5: each group acts on its RM_RECEIPT / COA review step screen (DELETE actions need is_delete_view)
+    (N'WH_RECEIVER',   N'/rm/wh-receive',     1, 1, 1, 1),
+    (N'WH_SUPERVISOR', N'/rm/wh-supervisor',  1, 0, 1, 1),
+    (N'QC_CENTER',     N'/rm/qc-center',      1, 0, 1, 1),
+    (N'QC_COA',        N'/rm/coa-qc',         1, 0, 1, 0),
+    (N'QC_SUPERVISOR', N'/rm/coa-qc-approve', 1, 0, 1, 0),
+    (N'QA_COA',        N'/rm/coa-qa',         1, 0, 1, 0),
+    (N'QA_SUPERVISOR', N'/rm/coa-qa-approve', 1, 0, 1, 0),
+    (N'QMR',           N'/rm/qmr',            1, 0, 1, 0);
 
 /* header rights apply to the header and to every screen under it; a screen grant replaces them for that screen */
 WITH header_rights AS (

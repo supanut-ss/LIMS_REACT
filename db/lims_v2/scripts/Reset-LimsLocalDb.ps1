@@ -11,12 +11,15 @@
     .\Reset-LimsLocalDb.ps1
 .EXAMPLE
     .\Reset-LimsLocalDb.ps1 -WithTestData -Verbose
+.EXAMPLE
+    .\Reset-LimsLocalDb.ps1 -WithTestData -WithVolumeData   # + ~10k receipts / 60k tests for execution plans
 #>
 [CmdletBinding()]
 param(
     [string]$Server = '(localdb)\MSSQLLocalDB',
     [string]$Database = 'LIMS2',
     [switch]$WithTestData,
+    [switch]$WithVolumeData,       # volume/*.sql: realistic volume for plan / timing tests (slow, DEV only)
     [switch]$SkipDevSecurity,      # do not issue the dev license / dev users (Set-LimsDevSecurity.ps1)
     [switch]$SkipTests
 )
@@ -92,6 +95,11 @@ if (-not $SkipDevSecurity) {
 if ($WithTestData) {
     $n = Invoke-SqlFolder -Folder 'testdata'
     Write-Host ("- {0,-10} {1} file(s)" -f 'testdata', $n)
+}
+
+if ($WithVolumeData) {
+    $n = Invoke-SqlFolder -Folder 'volume'
+    Write-Host ("- {0,-10} {1} file(s)" -f 'volume', $n)
 }
 
 if (-not $SkipTests) {
