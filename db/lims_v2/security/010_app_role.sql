@@ -34,4 +34,9 @@ DENY UPDATE, DELETE ON OBJECT::wf.t_wf_action_log TO lims_app;
 -- spec versions are written only through lab.usp_lab_spec_crud (closes a version, inserts the next; ownership
 -- chaining lets the procedure write), so a direct INSERT / UPDATE cannot change a version a test refers to (BR-11)
 DENY INSERT, UPDATE ON OBJECT::lab.t_lab_spec TO lims_app;
+
+-- customer COA lines are a snapshot of the lab results, written only by coa.usp_coa_certificate_build and
+-- coa.usp_coa_certificate_line_set (ownership chaining); the header stays writable for the workflow, and the triggers
+-- TR_t_coa_certificate_immutable / TR_t_coa_certificate_line_immutable freeze both once the certificate is submitted / decided
+DENY INSERT, UPDATE ON OBJECT::coa.t_coa_certificate_line TO lims_app;
 GO

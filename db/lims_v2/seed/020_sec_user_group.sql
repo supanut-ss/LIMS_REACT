@@ -22,7 +22,8 @@ USING (VALUES
     (N'QC_COA',          N'QC supplier COA check'),
     (N'QA_COA',          N'QA supplier COA check'),
     (N'QA_SUPERVISOR',   N'QA supervisor - supplier COA approval'),
-    (N'QMR',             N'QMR - lot release / quarantine decision'),
+    (N'QMR',             N'QMR - lot release / quarantine decision, customer COA approval'),
+    (N'COA_ISSUER',      N'Customer COA issuer - create customer certificates (PROVISIONAL)'),
     (N'SW_RECEIVER',     N'Sanitation - swab / waste-water receive'),
     (N'SW_SUPERVISOR',   N'Sanitation supervisor')
 ) AS s (name, description)

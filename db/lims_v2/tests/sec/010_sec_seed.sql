@@ -15,7 +15,7 @@ IF (SELECT COUNT(*) FROM sec.t_com_application) <> 1
 DECLARE @groups TABLE (name nvarchar(50) PRIMARY KEY);
 INSERT @groups VALUES (N'ADMIN'), (N'WH_RECEIVER'), (N'WH_SUPERVISOR'), (N'PROD_RECEIVER'), (N'PROD_SUPERVISOR'),
     (N'QC_CENTER'), (N'TESTER'), (N'REVIEWER'), (N'QC_SUPERVISOR'), (N'QC_COA'), (N'QA_COA'), (N'QA_SUPERVISOR'),
-    (N'QMR'), (N'SW_RECEIVER'), (N'SW_SUPERVISOR');
+    (N'QMR'), (N'SW_RECEIVER'), (N'SW_SUPERVISOR'), (N'COA_ISSUER');
 INSERT @fail (msg)
 SELECT CONCAT(N'group missing: ', g.name) FROM @groups g
 WHERE NOT EXISTS (SELECT 1 FROM sec.t_com_user_group ug WHERE ug.app_id = @app_id AND ug.name = g.name);

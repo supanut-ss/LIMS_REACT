@@ -29,7 +29,11 @@ INSERT @object VALUES
     (N'lab.v_lab_queue_bulk_prod_receive'), (N'lab.v_lab_queue_bulk_prod_supervisor'), (N'lab.v_lab_queue_bulk_qc_center'),
     (N'lab.v_lab_queue_bulk_qmr'), (N'lab.v_lab_queue_fg_prod_receive'), (N'lab.v_lab_queue_fg_prod_supervisor'),
     (N'lab.v_lab_queue_fg_qc_center'), (N'lab.v_lab_queue_fg_qmr'), (N'lab.v_lab_queue_pc_test'), (N'lab.v_lab_queue_pc_approval'),
-    (N'lab.v_lab_pc_spec_missing'), (N'intg.t_intg_outbox'), (N'intg.v_intg_outbox_admin');
+    (N'lab.v_lab_pc_spec_missing'), (N'intg.t_intg_outbox'), (N'intg.v_intg_outbox_admin'),
+    -- phase 7 (customer COA)
+    (N'coa.t_coa_template'), (N'coa.t_coa_template_item'), (N'coa.t_coa_certificate'), (N'coa.t_coa_certificate_line'),
+    (N'coa.v_coa_certificate'), (N'coa.v_coa_certificate_line'), (N'coa.v_coa_certificate_print'), (N'coa.v_coa_lot_candidate'),
+    (N'coa.v_coa_template_item'), (N'coa.v_coa_queue_create'), (N'coa.v_coa_queue_review'), (N'coa.v_coa_queue_approve');
 
 DECLARE @label TABLE (column_name sysname PRIMARY KEY, en nvarchar(200) NOT NULL, th nvarchar(200) NOT NULL);
 INSERT @label VALUES
@@ -278,7 +282,46 @@ INSERT @label VALUES
     (N'next_attempt_date',    N'Next Attempt',            N'ส่งครั้งถัดไป'),
     (N'last_error',           N'Last Error',              N'ข้อผิดพลาดล่าสุด'),
     (N'sent_date',            N'Sent Date',               N'วันที่ส่งสำเร็จ'),
-    (N'age_minutes',          N'Age (min)',               N'อายุรายการ (นาที)');
+    (N'age_minutes',          N'Age (min)',               N'อายุรายการ (นาที)'),
+    -- customer COA (phase 7)
+    (N'template_id',          N'Template ID',             N'รหัสอ้างอิงแม่แบบ'),
+    (N'template_code',        N'COA Format',              N'รูปแบบ COA'),
+    (N'template_name',        N'Format Name',             N'ชื่อรูปแบบ COA'),
+    (N'report_code',          N'Report',                  N'รายงานที่ใช้พิมพ์'),
+    (N'customer_id',          N'Customer',                N'ลูกค้า'),
+    (N'customer_code',        N'Customer Code',           N'รหัสลูกค้า'),
+    (N'customer_name',        N'Customer',                N'ลูกค้า'),
+    (N'template_item_id',     N'Template Line ID',        N'รหัสอ้างอิงรายการแม่แบบ'),
+    (N'line_type',            N'Line Type',               N'ประเภทรายการ'),
+    (N'line_label',           N'Item',                    N'รายการ'),
+    (N'line_value',           N'Default Result',          N'ผลเริ่มต้น'),
+    (N'spec_text',            N'Standard',                N'เกณฑ์มาตรฐาน'),
+    (N'unit_text',            N'Unit',                    N'หน่วย'),
+    (N'certificate_id',       N'Certificate ID',          N'รหัสอ้างอิงใบ COA'),
+    (N'certificate_number',   N'COA No.',                 N'เลขที่ COA'),
+    (N'certificate_status',   N'COA Status',              N'สถานะ COA'),
+    (N'certificate_line_key', N'Line Key',                N'รหัสอ้างอิงรายการ'),
+    (N'issue_date',           N'Issue Date',              N'วันที่ออก'),
+    (N'invoice_no',           N'Invoice No.',             N'เลขที่ใบแจ้งหนี้'),
+    (N'packing_size',         N'Packing Size',            N'ขนาดบรรจุ'),
+    (N'qty',                  N'Quantity',                N'จำนวน'),
+    (N'product_name',         N'Product Name',            N'ชื่อสินค้าบน COA'),
+    (N'line_no',              N'No.',                     N'ลำดับ'),
+    (N'line_source',          N'Source',                  N'ที่มาของผล'),
+    (N'source_receipt_number', N'Source Receipt No.',     N'เลขที่ใบรับที่มาของผล'),
+    (N'source_lot_number',    N'Source Lot',              N'ล็อตที่มาของผล'),
+    (N'lot_released',         N'Lot Released',            N'ล็อตปล่อยแล้ว'),
+    (N'line_count',           N'Lines',                   N'จำนวนรายการ'),
+    (N'missing_results',      N'Missing Results',         N'รายการที่ยังไม่มีผล'),
+    (N'is_complete',          N'Ready to Submit',         N'พร้อมส่ง'),
+    (N'certificates',         N'COAs',                    N'จำนวน COA'),
+    (N'default_template_code', N'Default COA Format',     N'รูปแบบ COA เริ่มต้น'),
+    (N'reviewed_by',          N'Reviewed By',             N'ผู้ตรวจสอบ'),
+    (N'reviewed_date',        N'Reviewed Date',           N'วันที่ตรวจสอบ'),
+    (N'approved_by',          N'Approved By',             N'ผู้อนุมัติ'),
+    (N'approved_by_name',     N'Approver Name',           N'ชื่อผู้อนุมัติ'),
+    (N'approved_date',        N'Approved Date',           N'วันที่อนุมัติ'),
+    (N'approve_esign_attachment_id', N'Approval E-signature', N'ลายเซ็นอิเล็กทรอนิกส์ผู้อนุมัติ');
 
 DECLARE @wanted TABLE (resource_group nvarchar(50), resource_name nvarchar(50), PRIMARY KEY (resource_group, resource_name));
 INSERT @wanted

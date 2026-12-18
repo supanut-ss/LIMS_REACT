@@ -53,6 +53,7 @@
 | Check | `CK_<table>_<column>` | `CK_t_lab_receipt_analysis_status` |
 | Unique index | `UX_<table>_<purpose>` | `UX_t_lab_receipt_fg_duplicate` |
 | Index | `IX_<table>_<purpose>` | `IX_t_lab_test_queue` |
+| Trigger | `TR_<table>_<purpose>`; AFTER only (no INSTEAD OF), never on `sec`; only for rules every writer must obey (e.g. immutability) | `TR_t_coa_certificate_immutable` |
 
 WCS also contains auto-generated names (`DF__banner__create_a__5F54107A`, `PK__t_activi__9E2397E0...`) and mixed sequence styles (`sec.AppID` vs `wcs.seq_tote_key`). LIMS V2 does **not** copy those inconsistencies into its own schemas: the generated script has **0** system-named constraints outside `sec` (verified).
 

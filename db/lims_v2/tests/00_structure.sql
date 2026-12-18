@@ -8,7 +8,7 @@ SET NOCOUNT ON;
 
 DECLARE @expected TABLE (item sysname PRIMARY KEY, expected int NOT NULL);
 INSERT @expected VALUES
-    (N'lims_tables', 40), (N'history_tables', 3), (N'sec_tables', 20), (N'sequences', 20), (N'foreign_keys', 69);
+    (N'lims_tables', 40), (N'history_tables', 3), (N'sec_tables', 20), (N'sequences', 20), (N'foreign_keys', 70);
 
 DECLARE @fail TABLE (id int IDENTITY PRIMARY KEY, msg nvarchar(400) NOT NULL);
 
@@ -82,6 +82,13 @@ WHERE SCHEMA_NAME(t.schema_id) <> N'sec'
   AND i.type > 0 AND i.is_primary_key = 0
   AND i.name NOT LIKE CASE WHEN i.is_unique = 1 THEN N'UX[_]' ELSE N'IX[_]' END + t.name + N'[_]%';
 
+/* ---- triggers (phase 7, immutability rules only): TR_<table>_<purpose>, on LIMS tables, AFTER triggers */
+INSERT @fail (msg)
+SELECT CONCAT(N'bad trigger: ', SCHEMA_NAME(t.schema_id), N'.', tr.name)
+FROM sys.triggers tr
+JOIN sys.tables t ON t.object_id = tr.parent_id
+WHERE tr.name NOT LIKE N'TR[_]' + t.name + N'[_]%' OR tr.is_instead_of_trigger = 1 OR SCHEMA_NAME(t.schema_id) = N'sec';
+
 /* ---- every foreign key is supported by an index whose leading column is the FK's first column,
         unless it is a reviewed exception. Design rule (tuning analysis section 5.2): index every FK *used for navigation*.
         The FKs below point to small masters / lookups or are navigated rarely; they stay unindexed until
@@ -98,9 +105,9 @@ INSERT @fk_no_index VALUES
     (N'FK_t_mst_user_profile_t_com_attachment'), (N'FK_t_wf_action_log_t_com_attachment'),
     (N'FK_t_lab_sampling_plan_item_t_lab_test_method'), (N'FK_t_coa_template_item_t_lab_test_method'),
     (N'FK_t_lab_test_measurement_t_lab_test_parameter'), (N'FK_t_lab_spec_t_lab_frequency_rule'),
-    (N'FK_t_coa_certificate_t_coa_template'),
+    (N'FK_t_coa_certificate_t_coa_template'), (N'FK_t_coa_certificate_line_t_lab_test_method'),
     -- workflow step references (queues use the filtered queue indexes, not a plain step index)
-    (N'FK_t_lab_receipt_t_wf_workflow_step'), (N'FK_t_lab_sample_t_wf_workflow_step'), (N'FK_t_coa_certificate_t_wf_workflow_step'),
+    (N'FK_t_lab_receipt_t_wf_workflow_step'), (N'FK_t_lab_sample_t_wf_workflow_step'),
     (N'FK_t_wf_transition_t_wf_workflow_step_from'), (N'FK_t_wf_transition_t_wf_workflow_step_to'), (N'FK_t_wf_action_log_t_wf_workflow_step_step'), (N'FK_t_wf_action_log_t_wf_workflow_step_to_step'),
     -- rarely navigated links - review in phase 5 (BR-02 refer tests, BR-04 refer lots, retests, COA lines, inbox, swab plan)
     (N'FK_t_lab_test_t_lab_test_refer'), (N'FK_t_lab_test_t_lab_test_retest'), (N'FK_t_lab_receipt_t_lab_receipt_refer'),
