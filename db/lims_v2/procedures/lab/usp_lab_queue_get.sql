@@ -1,5 +1,5 @@
 /* =====================================================================================
-   lab.usp_lab_queue_get - work queues of the RM / lab screens in BSDataGrid SP mode (decision D3), scoped by location
+   lab.usp_lab_queue_get - work queues of the RM / lab / production / customer COA screens in BSDataGrid SP mode (decision D3), scoped by location
    (BR-14: mst.v_mst_user_location_scope of @in_vchUserId, which the platform fills from the token).
 
    @in_vchQueue  view                               rows
@@ -11,7 +11,8 @@
    QC_COA / QC_SUPERVISOR / QA_COA / QA_SUPERVISOR lab.v_lab_queue_coa_review (+ step_code)  open supplier COA reviews
    Scope (BR-14 as legacy applies it): only the warehouse queues are scoped - receivers / supervisors see the lots of the
    warehouses they are mapped to (a user without a mapped location sees nothing there); the lab queues (QC Center, tests,
-   COA review, QMR) are not scoped by location. ADMIN sees every row. Phase 6 scopes the production receive /
+   COA review, QMR) are not scoped by location. ADMIN sees every row. Phase 7 adds the customer COA queues COA_CREATE /
+   COA_REVIEW / COA_APPROVE (coa.v_coa_queue_create / _review / _approve, not scoped). Phase 6 scopes the production receive /
    supervisor and process-control queues the same way; the swab / waste-water queues of phase 8 add
    their own scoped entries. The view, the step filter and the scope flag come from the table below - never from the
    request; grid filter / sort through mst.usp_com_grid_build (columns of the view, values as parameters).
@@ -84,7 +85,14 @@ BEGIN
             ('PC_TEST',              N'lab.v_lab_queue_pc_test',              NULL, N'due_date, create_date, test_id',
              N'receipt_number, item_number, item_name, lot_number, method_code, test_item_name'),
             ('PC_APPROVAL',          N'lab.v_lab_queue_pc_approval',          NULL, N'due_date, create_date, test_id',
-             N'receipt_number, item_number, item_name, lot_number, method_code, test_item_name');
+             N'receipt_number, item_number, item_name, lot_number, method_code, test_item_name'),
+            -- phase 7: customer COA (not scoped)
+            ('COA_CREATE',           N'coa.v_coa_queue_create',               NULL, N'issue_date, certificate_id',
+             N'certificate_number, receipt_number, item_number, item_name, lot_number, customer_name, invoice_no'),
+            ('COA_REVIEW',           N'coa.v_coa_queue_review',               NULL, N'issue_date, certificate_id',
+             N'certificate_number, receipt_number, item_number, item_name, lot_number, customer_name, invoice_no'),
+            ('COA_APPROVE',          N'coa.v_coa_queue_approve',              NULL, N'issue_date, certificate_id',
+             N'certificate_number, receipt_number, item_number, item_name, lot_number, customer_name, invoice_no');
 
         -- warehouse / production floor queues are scoped by location (BR-14); production staff also enter and approve
         -- the process-control tests of their lines

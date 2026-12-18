@@ -26,6 +26,8 @@ USING (VALUES
     ('WF_ACTION', 'COMPLETE',         N'Complete (system)',     N'ครบถ้วน (ระบบ)',                12),
     ('WF_ACTION', 'RECHECK_ANALYSIS', N'Recheck analysis',      N'ส่งกลับตรวจวิเคราะห์ใหม่',          13),
     ('WF_ACTION', 'RECHECK_COA',      N'Recheck COA',           N'ส่งกลับตรวจ COA ใหม่',             14),
+    -- phase 7 (CUSTOMER_COA)
+    ('WF_ACTION', 'REJECT',           N'Reject',                N'ไม่อนุมัติ (ยกเลิก)',                 15),
 
     ('WF_GUARD', 'REMARK_REQUIRED',                   N'Remark required',                     N'ต้องระบุหมายเหตุ',                       1),
     ('WF_GUARD', 'DIFFERENT_USER_PREV_STEP', N'Different user from the previous step', N'ต้องเป็นผู้ใช้คนละคนกับขั้นตอนก่อนหน้า',      2),
@@ -36,7 +38,9 @@ USING (VALUES
     ('WF_GUARD', 'RESULTS_COMPLETE',   N'All tests closed and COA reviewed',                 N'ผลทดสอบและ COA ครบแล้ว',                  6),
     -- phase 6 (BULK_RECEIPT / FG_RECEIPT)
     ('WF_GUARD', 'FG_RECEIVE_VALID',      N'FG receive valid: bulk lot, no duplicate, QR (BR-08)', N'การรับ FG ถูกต้อง: ล็อต Bulk, ไม่ซ้ำ, QR (BR-08)', 7),
-    ('WF_GUARD', 'PROCESS_CONTROL_READY', N'Process control tests created (BR-09)',           N'สร้างการทดสอบ Process Control แล้ว (BR-09)', 8)
+    ('WF_GUARD', 'PROCESS_CONTROL_READY', N'Process control tests created (BR-09)',           N'สร้างการทดสอบ Process Control แล้ว (BR-09)', 8),
+    -- phase 7 (CUSTOMER_COA)
+    ('WF_GUARD', 'COA_LINES_COMPLETE',    N'Certificate lines complete, lot released',        N'รายการใน COA ครบ และล็อตปล่อยแล้ว',          9)
 ) AS s (group_name, value_member, display_member, description, seq)
    ON t.app_id = @app_id AND t.group_name = s.group_name AND t.value_member = s.value_member
 WHEN MATCHED AND (ISNULL(t.display_member, N'') <> s.display_member OR ISNULL(t.description, N'') <> s.description

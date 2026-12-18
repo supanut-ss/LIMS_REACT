@@ -96,7 +96,7 @@ QC attributes of an item (1:1 with item; legacy t_wms_item_rm QC columns)
 | item_id | int | N | PK; FK → `mst.t_mst_item` |  |
 | requires_coa | bit | N | DF ((0)) | Supplier COA must be reviewed (legacy coa) |
 | requires_analysis | bit | N | DF ((1)) | Lab analysis required (legacy analysis_result) |
-| coa_format_code | varchar(50) | Y |  | combobox COA_FORMAT |
+| coa_format_code | varchar(50) | Y |  | default customer COA template of the item (coa.t_coa_template.template_code, legacy coa_format) |
 | is_allergen | bit | N | DF ((0)) |  |
 | contains_text | nvarchar(500) | Y |  |  |
 | may_contain_text | nvarchar(500) | Y |  |  |
@@ -724,7 +724,7 @@ Indexes: `IX_t_wf_action_log_entity (entity_type, entity_id, action_date)` · `I
 
 ### `coa.t_coa_template`
 
-Customer COA template (t_lims_coa_parameter, _mapping, t_lims_coa_mapping_item, t_lims_coa_additional_master)
+Customer COA template = one print format (legacy coa_format Format 1..8 of t_lims_coa_mapping_item); the item default is mst.t_mst_item_qc_profile.coa_format_code
 
 | Column | Type | Null | Default / Check / FK | Description |
 |---|---|:-:|---|---|
@@ -732,6 +732,7 @@ Customer COA template (t_lims_coa_parameter, _mapping, t_lims_coa_mapping_item, 
 | template_code | varchar(50) | N |  |  |
 | template_name | nvarchar(200) | N |  |  |
 | customer_id | int | Y | FK → `mst.t_mst_partner` |  |
+| report_code | varchar(50) | Y |  | report of the print service that renders this format (legacy Format 1..8 -> RDL) |
 | is_active | bit | N | DF ((1)) |  |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
 | create_date | datetime | N | DF (getdate()) | Created date/time (server) |
@@ -743,28 +744,33 @@ Indexes: `UX_t_coa_template_code (template_code)`
 
 ### `coa.t_coa_template_item`
 
-Lines of a COA template
+Lines of a COA template: PRODUCT = item may use the format, with its display name (t_lims_coa_mapping_item); EXTRA = additional printed line (t_lims_manage_coa_additional + _additional_master)
 
 | Column | Type | Null | Default / Check / FK | Description |
 |---|---|:-:|---|---|
 | template_item_id | int IDENTITY(1,1) | N | PK | Primary key |
 | template_id | int | N | FK → `coa.t_coa_template` |  |
-| item_id | int | Y | FK → `mst.t_mst_item` |  |
-| test_method_id | int | Y | FK → `lab.t_lab_test_method` |  |
-| line_label | nvarchar(200) | Y |  |  |
-| line_value | nvarchar(200) | Y |  |  |
-| sort_order | smallint | N | DF ((0)) |  |
+| line_type | varchar(10) | N | DF ('EXTRA'); CK IN ('PRODUCT', 'EXTRA') |  |
+| item_id | int | Y | FK → `mst.t_mst_item` | EXTRA: NULL = every item of the format |
+| test_method_id | int | Y | FK → `lab.t_lab_test_method` | EXTRA: label from the method COA name when line_label is empty |
+| line_label | nvarchar(200) | Y |  | PRODUCT: product name printed on the COA; EXTRA: line label |
+| spec_text | nvarchar(200) | Y |  |  |
+| unit_text | nvarchar(50) | Y |  |  |
+| line_value | nvarchar(200) | Y |  | EXTRA: default result (legacy t_lims_coa_additional_master.result) |
+| sort_order | smallint | N | DF ((0)) | EXTRA: position among the spec lines (same scale as t_lab_spec.coa_sequence) |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
 | create_date | datetime | N | DF (getdate()) | Created date/time (server) |
 | update_by | nvarchar(40) | Y |  | User ID of the last modifier |
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
 
-Indexes: `IX_t_coa_template_item_template_item (template_id, item_id)`
+Check `CK_t_coa_template_item_line_type_shape`: `(line_type = 'PRODUCT' AND item_id IS NOT NULL AND test_method_id IS NULL) OR (line_type = 'EXTRA' AND (line_label IS NOT NULL OR test_method_id IS NOT NULL))`
+
+Indexes: `UX_t_coa_template_item_product (template_id, item_id) WHERE line_type = 'PRODUCT'` · `IX_t_coa_template_item_template_item (template_id, item_id)`
 
 ### `coa.t_coa_certificate`
 
-Issued customer COA (t_lims_coa)
+Issued customer COA (t_lims_coa); header and lines are immutable once APPROVED (triggers)
 
 | Column | Type | Null | Default / Check / FK | Description |
 |---|---|:-:|---|---|
@@ -777,8 +783,12 @@ Issued customer COA (t_lims_coa)
 | packing_size | nvarchar(50) | Y |  |  |
 | qty | decimal(18,4) | Y |  |  |
 | uom_id | smallint | Y | FK → `mst.t_mst_uom` |  |
+| product_name | nvarchar(200) | Y |  | printed product name, set by the build (template PRODUCT line or item name) |
+| mfg_date | date | Y |  | printed packing date: the lot mfg date unless changed (legacy manual_packing_date) |
+| expiry_date | date | Y |  | printed expiry date: the lot expiry date unless changed (legacy manual_expiry_date) |
 | certificate_status | varchar(10) | N | DF ('DRAFT'); CK IN ('DRAFT', 'REVIEW', 'APPROVED', 'RECHECK', 'CANCELLED') |  |
 | current_step_id | int | Y | FK → `wf.t_wf_workflow_step` |  |
+| remark | nvarchar(500) | Y |  |  |
 | legacy_id | uniqueidentifier | Y |  |  |
 | create_by | nvarchar(40) | N |  | User ID of the person that created the record |
 | create_date | datetime | N | DF (getdate()) | Created date/time (server) |
@@ -786,20 +796,25 @@ Issued customer COA (t_lims_coa)
 | update_date | datetime | Y |  | Last modified date/time |
 | rowversion | rowversion | N |  | Concurrency token (API ETag) |
 
-Indexes: `UX_t_coa_certificate_number (certificate_number)` · `IX_t_coa_certificate_receipt (receipt_id)`
+Indexes: `UX_t_coa_certificate_number (certificate_number)` · `IX_t_coa_certificate_receipt (receipt_id)` · `IX_t_coa_certificate_queue (current_step_id, issue_date, certificate_id) WHERE certificate_status IN ('DRAFT', 'RECHECK', 'REVIEW')`
 
 ### `coa.t_coa_certificate_line`
 
-Printed lines of an issued COA (t_lims_coa_additional_list)
+Printed lines of an issued COA (t_lims_coa_additional_list + the lot results of usp_lims_get_coa_list): TEST = closed test of the lot, REFER = closed test of an earlier lot (1/5L, 1/10L, 1/30L), EXTRA = template line
 
 | Column | Type | Null | Default / Check / FK | Description |
 |---|---|:-:|---|---|
 | certificate_id | bigint | N | PK; FK → `coa.t_coa_certificate` |  |
 | line_no | smallint | N | PK |  |
+| line_source | varchar(10) | N | CK IN ('TEST', 'REFER', 'EXTRA') |  |
 | test_id | bigint | Y | FK → `lab.t_lab_test` |  |
+| test_method_id | int | Y | FK → `lab.t_lab_test_method` |  |
 | line_label | nvarchar(200) | N |  |  |
 | spec_text | nvarchar(200) | Y |  |  |
+| unit_text | nvarchar(50) | Y |  |  |
 | result_text | nvarchar(200) | Y |  |  |
+
+Check `CK_t_coa_certificate_line_source_test`: `(line_source = 'EXTRA' AND test_id IS NULL) OR (line_source <> 'EXTRA')`
 
 ### `intg.t_intg_message_log`
 

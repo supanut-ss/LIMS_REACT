@@ -2903,7 +2903,7 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'History of mst
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'QC attributes of an item (1:1 with item; legacy t_wms_item_rm QC columns)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Supplier COA must be reviewed (legacy coa)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'requires_coa';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Lab analysis required (legacy analysis_result)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'requires_analysis';
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'combobox COA_FORMAT', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'coa_format_code';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'default customer COA template of the item (coa.t_coa_template.template_code, legacy coa_format)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'coa_format_code';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'BR-04: skip manual QC Center receive after first lot of month', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'is_fresh_food';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'BR-08: FG must reference a bulk lot (legacy hard-coded exceptions F112/F242/F243/F258)', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'requires_bulk_link';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'mst', @level1type=N'TABLE', @level1name=N't_mst_item_qc_profile', @level2type=N'COLUMN', @level2name=N'create_by';
@@ -3802,12 +3802,13 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Step the actio
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Step after the action (as executed, independent of later definition changes)', @level0type=N'SCHEMA', @level0name=N'wf', @level1type=N'TABLE', @level1name=N't_wf_action_log', @level2type=N'COLUMN', @level2name=N'to_step_id';
 GO
 
-/* ---------- coa.t_coa_template : Customer COA template (t_lims_coa_parameter, _mapping, t_lims_coa_mapping_item, t_lims_coa_additional_master) */
+/* ---------- coa.t_coa_template : Customer COA template = one print format (legacy coa_format Format 1..8 of t_lims_coa_mapping_item); the item default is mst.t_mst_item_qc_profile.coa_format_code */
 CREATE TABLE [coa].[t_coa_template] (
     [template_id] int IDENTITY(1,1) NOT NULL,
     [template_code] varchar(50) NOT NULL,
     [template_name] nvarchar(200) NOT NULL,
     [customer_id] int NULL,
+    [report_code] varchar(50) NULL,
     [is_active] bit NOT NULL,
     [create_by] nvarchar(40) NOT NULL,
     [create_date] datetime NOT NULL,
@@ -3820,8 +3821,9 @@ GO
 ALTER TABLE [coa].[t_coa_template] ADD CONSTRAINT [DF_t_coa_template_is_active] DEFAULT ((1)) FOR [is_active];
 ALTER TABLE [coa].[t_coa_template] ADD CONSTRAINT [DF_t_coa_template_create_date] DEFAULT (getdate()) FOR [create_date];
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_coa_template_code] ON [coa].[t_coa_template] ([template_code]);
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Customer COA template (t_lims_coa_parameter, _mapping, t_lims_coa_mapping_item, t_lims_coa_additional_master)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Customer COA template = one print format (legacy coa_format Format 1..8 of t_lims_coa_mapping_item); the item default is mst.t_mst_item_qc_profile.coa_format_code', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template', @level2type=N'COLUMN', @level2name=N'template_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'report of the print service that renders this format (legacy Format 1..8 -> RDL)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template', @level2type=N'COLUMN', @level2name=N'report_code';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template', @level2type=N'COLUMN', @level2name=N'create_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the last modifier', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template', @level2type=N'COLUMN', @level2name=N'update_by';
@@ -3829,13 +3831,16 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Last modified 
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Concurrency token (API ETag)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template', @level2type=N'COLUMN', @level2name=N'rowversion';
 GO
 
-/* ---------- coa.t_coa_template_item : Lines of a COA template */
+/* ---------- coa.t_coa_template_item : Lines of a COA template: PRODUCT = item may use the format, with its display name (t_lims_coa_mapping_item); EXTRA = additional printed line (t_lims_manage_coa_additional + _additional_master) */
 CREATE TABLE [coa].[t_coa_template_item] (
     [template_item_id] int IDENTITY(1,1) NOT NULL,
     [template_id] int NOT NULL,
+    [line_type] varchar(10) NOT NULL,
     [item_id] int NULL,
     [test_method_id] int NULL,
     [line_label] nvarchar(200) NULL,
+    [spec_text] nvarchar(200) NULL,
+    [unit_text] nvarchar(50) NULL,
     [line_value] nvarchar(200) NULL,
     [sort_order] smallint NOT NULL,
     [create_by] nvarchar(40) NOT NULL,
@@ -3846,11 +3851,20 @@ CREATE TABLE [coa].[t_coa_template_item] (
     CONSTRAINT [PK_t_coa_template_item] PRIMARY KEY CLUSTERED ([template_item_id])
 );
 GO
+ALTER TABLE [coa].[t_coa_template_item] ADD CONSTRAINT [DF_t_coa_template_item_line_type] DEFAULT ('EXTRA') FOR [line_type];
+ALTER TABLE [coa].[t_coa_template_item] ADD CONSTRAINT [CK_t_coa_template_item_line_type] CHECK ([line_type] IN ('PRODUCT', 'EXTRA'));
 ALTER TABLE [coa].[t_coa_template_item] ADD CONSTRAINT [DF_t_coa_template_item_sort_order] DEFAULT ((0)) FOR [sort_order];
 ALTER TABLE [coa].[t_coa_template_item] ADD CONSTRAINT [DF_t_coa_template_item_create_date] DEFAULT (getdate()) FOR [create_date];
+ALTER TABLE [coa].[t_coa_template_item] ADD CONSTRAINT [CK_t_coa_template_item_line_type_shape] CHECK ((line_type = 'PRODUCT' AND item_id IS NOT NULL AND test_method_id IS NULL) OR (line_type = 'EXTRA' AND (line_label IS NOT NULL OR test_method_id IS NOT NULL)));
+CREATE UNIQUE NONCLUSTERED INDEX [UX_t_coa_template_item_product] ON [coa].[t_coa_template_item] ([template_id], [item_id]) WHERE line_type = 'PRODUCT';
 CREATE NONCLUSTERED INDEX [IX_t_coa_template_item_template_item] ON [coa].[t_coa_template_item] ([template_id], [item_id]);
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Lines of a COA template', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Lines of a COA template: PRODUCT = item may use the format, with its display name (t_lims_coa_mapping_item); EXTRA = additional printed line (t_lims_manage_coa_additional + _additional_master)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'template_item_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'EXTRA: NULL = every item of the format', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'item_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'EXTRA: label from the method COA name when line_label is empty', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'test_method_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'PRODUCT: product name printed on the COA; EXTRA: line label', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'line_label';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'EXTRA: default result (legacy t_lims_coa_additional_master.result)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'line_value';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'EXTRA: position among the spec lines (same scale as t_lab_spec.coa_sequence)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'sort_order';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'create_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the last modifier', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'update_by';
@@ -3858,7 +3872,7 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Last modified 
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Concurrency token (API ETag)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_template_item', @level2type=N'COLUMN', @level2name=N'rowversion';
 GO
 
-/* ---------- coa.t_coa_certificate : Issued customer COA (t_lims_coa) */
+/* ---------- coa.t_coa_certificate : Issued customer COA (t_lims_coa); header and lines are immutable once APPROVED (triggers) */
 CREATE TABLE [coa].[t_coa_certificate] (
     [certificate_id] bigint NOT NULL,
     [certificate_number] nvarchar(30) NOT NULL,
@@ -3869,8 +3883,12 @@ CREATE TABLE [coa].[t_coa_certificate] (
     [packing_size] nvarchar(50) NULL,
     [qty] decimal(18,4) NULL,
     [uom_id] smallint NULL,
+    [product_name] nvarchar(200) NULL,
+    [mfg_date] date NULL,
+    [expiry_date] date NULL,
     [certificate_status] varchar(10) NOT NULL,
     [current_step_id] int NULL,
+    [remark] nvarchar(500) NULL,
     [legacy_id] uniqueidentifier NULL,
     [create_by] nvarchar(40) NOT NULL,
     [create_date] datetime NOT NULL,
@@ -3886,8 +3904,12 @@ ALTER TABLE [coa].[t_coa_certificate] ADD CONSTRAINT [CK_t_coa_certificate_certi
 ALTER TABLE [coa].[t_coa_certificate] ADD CONSTRAINT [DF_t_coa_certificate_create_date] DEFAULT (getdate()) FOR [create_date];
 CREATE UNIQUE NONCLUSTERED INDEX [UX_t_coa_certificate_number] ON [coa].[t_coa_certificate] ([certificate_number]);
 CREATE NONCLUSTERED INDEX [IX_t_coa_certificate_receipt] ON [coa].[t_coa_certificate] ([receipt_id]);
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Issued customer COA (t_lims_coa)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate';
+CREATE NONCLUSTERED INDEX [IX_t_coa_certificate_queue] ON [coa].[t_coa_certificate] ([current_step_id], [issue_date], [certificate_id]) WHERE certificate_status IN ('DRAFT', 'RECHECK', 'REVIEW');
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Issued customer COA (t_lims_coa); header and lines are immutable once APPROVED (triggers)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Primary key', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'certificate_id';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'printed product name, set by the build (template PRODUCT line or item name)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'product_name';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'printed packing date: the lot mfg date unless changed (legacy manual_packing_date)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'mfg_date';
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'printed expiry date: the lot expiry date unless changed (legacy manual_expiry_date)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'expiry_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the person that created the record', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'create_by';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Created date/time (server)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'create_date';
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'User ID of the last modifier', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'update_by';
@@ -3895,18 +3917,23 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Last modified 
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Concurrency token (API ETag)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate', @level2type=N'COLUMN', @level2name=N'rowversion';
 GO
 
-/* ---------- coa.t_coa_certificate_line : Printed lines of an issued COA (t_lims_coa_additional_list) */
+/* ---------- coa.t_coa_certificate_line : Printed lines of an issued COA (t_lims_coa_additional_list + the lot results of usp_lims_get_coa_list): TEST = closed test of the lot, REFER = closed test of an earlier lot (1/5L, 1/10L, 1/30L), EXTRA = template line */
 CREATE TABLE [coa].[t_coa_certificate_line] (
     [certificate_id] bigint NOT NULL,
     [line_no] smallint NOT NULL,
+    [line_source] varchar(10) NOT NULL,
     [test_id] bigint NULL,
+    [test_method_id] int NULL,
     [line_label] nvarchar(200) NOT NULL,
     [spec_text] nvarchar(200) NULL,
+    [unit_text] nvarchar(50) NULL,
     [result_text] nvarchar(200) NULL,
     CONSTRAINT [PK_t_coa_certificate_line] PRIMARY KEY CLUSTERED ([certificate_id], [line_no])
 );
 GO
-EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Printed lines of an issued COA (t_lims_coa_additional_list)', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate_line';
+ALTER TABLE [coa].[t_coa_certificate_line] ADD CONSTRAINT [CK_t_coa_certificate_line_line_source] CHECK ([line_source] IN ('TEST', 'REFER', 'EXTRA'));
+ALTER TABLE [coa].[t_coa_certificate_line] ADD CONSTRAINT [CK_t_coa_certificate_line_source_test] CHECK ((line_source = 'EXTRA' AND test_id IS NULL) OR (line_source <> 'EXTRA'));
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Printed lines of an issued COA (t_lims_coa_additional_list + the lot results of usp_lims_get_coa_list): TEST = closed test of the lot, REFER = closed test of an earlier lot (1/5L, 1/10L, 1/30L), EXTRA = template line', @level0type=N'SCHEMA', @level0name=N'coa', @level1type=N'TABLE', @level1name=N't_coa_certificate_line';
 GO
 
 /* ---------- intg.t_intg_message_log : Interface message log (t_interface_process_log_execute, OCR log, WMS export tables) */
@@ -4065,6 +4092,7 @@ ALTER TABLE [coa].[t_coa_certificate] ADD CONSTRAINT [FK_t_coa_certificate_t_mst
 ALTER TABLE [coa].[t_coa_certificate] ADD CONSTRAINT [FK_t_coa_certificate_t_wf_workflow_step] FOREIGN KEY ([current_step_id]) REFERENCES [wf].[t_wf_workflow_step] ([step_id]);
 ALTER TABLE [coa].[t_coa_certificate_line] ADD CONSTRAINT [FK_t_coa_certificate_line_t_coa_certificate] FOREIGN KEY ([certificate_id]) REFERENCES [coa].[t_coa_certificate] ([certificate_id]);
 ALTER TABLE [coa].[t_coa_certificate_line] ADD CONSTRAINT [FK_t_coa_certificate_line_t_lab_test] FOREIGN KEY ([test_id]) REFERENCES [lab].[t_lab_test] ([test_id]);
+ALTER TABLE [coa].[t_coa_certificate_line] ADD CONSTRAINT [FK_t_coa_certificate_line_t_lab_test_method] FOREIGN KEY ([test_method_id]) REFERENCES [lab].[t_lab_test_method] ([test_method_id]);
 ALTER TABLE [intg].[t_intg_inbox] ADD CONSTRAINT [FK_t_intg_inbox_t_lab_receipt] FOREIGN KEY ([receipt_id]) REFERENCES [lab].[t_lab_receipt] ([receipt_id]);
 GO
 /* ##### Reporting compatibility view (example): legacy shape of t_lims_lab_microbio_tpc rebuilt

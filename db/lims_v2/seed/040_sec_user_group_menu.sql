@@ -31,7 +31,8 @@ FROM (VALUES
     (N'QC_SUPERVISOR',   N'Master Data'), (N'QC_SUPERVISOR', N'Lab Configuration'),
     (N'QC_COA',          N'RM / PM Inbound QC'),
     (N'QA_COA',          N'RM / PM Inbound QC'),
-    (N'QA_SUPERVISOR',   N'RM / PM Inbound QC'),
+    (N'QA_SUPERVISOR',   N'RM / PM Inbound QC'), (N'QA_SUPERVISOR', N'Customer COA'),
+    (N'COA_ISSUER',      N'Customer COA'),
     (N'QMR',             N'RM / PM Inbound QC'), (N'QMR', N'Bulk / FG'), (N'QMR', N'Customer COA'),
     (N'TESTER',          N'Laboratory'), (N'REVIEWER', N'Laboratory'), (N'QC_SUPERVISOR', N'Laboratory'),
     (N'SW_RECEIVER',     N'Swab / Waste Water'),
@@ -72,7 +73,12 @@ INSERT @screen_grant VALUES
     (N'QC_CENTER',       N'/bulk/qc-center',       1, 0, 1, 1),
     (N'QC_CENTER',       N'/fg/qc-center',         1, 0, 1, 1),
     (N'QMR',             N'/bulk/qmr',             1, 0, 1, 0),
-    (N'QMR',             N'/fg/qmr',               1, 0, 1, 0);
+    (N'QMR',             N'/fg/qmr',               1, 0, 1, 0),
+    -- phase 7: CUSTOMER_COA (PROVISIONAL: issuer creates, QA supervisor reviews and keeps the templates, QMR approves)
+    (N'COA_ISSUER',      N'/coa/create',           1, 1, 1, 1),
+    (N'QA_SUPERVISOR',   N'/coa/review',           1, 0, 1, 0),
+    (N'QA_SUPERVISOR',   N'/coa/template',         1, 1, 1, 0),
+    (N'QMR',             N'/coa/approve',          1, 0, 1, 0);
 
 /* header rights apply to the header and to every screen under it; a screen grant replaces them for that screen */
 WITH header_rights AS (

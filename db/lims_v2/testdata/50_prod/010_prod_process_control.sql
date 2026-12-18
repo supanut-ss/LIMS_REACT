@@ -58,15 +58,23 @@ BEGIN
     SET @seq += 1;
 END
 
-/* production specs for the demo lots (stage BULK / FG) */
-INSERT lab.t_lab_spec (item_id, test_method_id, stage_code, prefix_limit, limit_min, limit_max, frequency_code, sampling_type, effective_from, create_by)
-SELECT i.item_id, m.test_method_id, i.item_type, x.prefix, x.lo, x.hi, x.freq, x.sampling, '2026-01-01', N'testdata'
-FROM (VALUES (N'BK-0001', 'CHE_LOD', '<=', NULL, 5, '1/L', 'CHEMICAL'), (N'BK-0001', 'MIC_TPC', '<=', NULL, 10000, '1/D', 'MICRO'),
-             (N'BK-0002', 'CHE_LOD', '<=', NULL, 5, '1/L', 'CHEMICAL'), (N'BK-0004', 'CHE_MSG', 'BETWEEN', 10, 14, '1/L', 'CHEMICAL'),
-             (N'FG-0001', 'CHE_NACL', 'BETWEEN', 18, 24, '1/L', 'CHEMICAL'), (N'FG-0001', 'MIC_TPC', '<=', NULL, 10000, '1/5L', 'MICRO'),
-             (N'FG-0001', 'SEN_COOK_DO', 'NONE', NULL, NULL, '1/L', 'SENSORY'), (N'FG-0005', 'CHE_LOD', '<=', NULL, 3, '1/L', 'CHEMICAL')) x
-             (item_number, method_code, prefix, lo, hi, freq, sampling)
+/* production specs for the demo lots (stage BULK / FG); the customer COA (phase 7) prints those with coa_display = 1
+   in coa_sequence order - FG-0001 MIC_TPC is 1/5L, so COAs of its non-selected lots take an earlier lot's result */
+INSERT lab.t_lab_spec (item_id, test_method_id, stage_code, prefix_limit, limit_min, limit_max, limit_text, uom_id, frequency_code,
+                       sampling_type, coa_display, coa_sequence, effective_from, create_by)
+SELECT i.item_id, m.test_method_id, i.item_type, x.prefix, x.lo, x.hi, x.txt, u.uom_id, x.freq, x.sampling, x.coa, x.coa_seq,
+       '2026-01-01', N'testdata'
+FROM (VALUES (N'BK-0001', 'CHE_LOD', '<=', NULL, 5, NULL, '%', '1/L', 'CHEMICAL', 1, 10),
+             (N'BK-0001', 'MIC_TPC', '<=', NULL, 10000, NULL, 'CFU/G', '1/D', 'MICRO', 1, 20),
+             (N'BK-0002', 'CHE_LOD', '<=', NULL, 5, NULL, '%', '1/L', 'CHEMICAL', 1, 10),
+             (N'BK-0004', 'CHE_MSG', 'BETWEEN', 10, 14, NULL, '%', '1/L', 'CHEMICAL', 0, NULL),
+             (N'FG-0001', 'CHE_NACL', 'BETWEEN', 18, 24, NULL, '%', '1/L', 'CHEMICAL', 1, 10),
+             (N'FG-0001', 'MIC_TPC', '<=', NULL, 10000, NULL, 'CFU/G', '1/5L', 'MICRO', 1, 20),
+             (N'FG-0001', 'SEN_COOK_DO', 'NONE', NULL, NULL, N'Characteristic taste and odour', NULL, '1/L', 'SENSORY', 1, 30),
+             (N'FG-0005', 'CHE_LOD', '<=', NULL, 3, NULL, '%', '1/L', 'CHEMICAL', 0, NULL)) x
+             (item_number, method_code, prefix, lo, hi, txt, uom, freq, sampling, coa, coa_seq)
 JOIN mst.t_mst_item i ON i.item_number = x.item_number
 JOIN lab.t_lab_test_method m ON m.method_code = x.method_code
+LEFT JOIN mst.t_mst_uom u ON u.uom_code = x.uom
 WHERE NOT EXISTS (SELECT 1 FROM lab.t_lab_spec s WHERE s.item_id = i.item_id AND s.test_method_id = m.test_method_id
                   AND s.stage_code = i.item_type AND s.partner_id IS NULL AND s.is_active = 1 AND s.effective_to IS NULL);

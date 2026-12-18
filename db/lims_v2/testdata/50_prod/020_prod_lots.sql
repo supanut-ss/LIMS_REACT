@@ -56,10 +56,15 @@ BEGIN
         JOIN lab.v_lab_spec_current sc ON sc.item_id = rc.item_id AND sc.stage_code = CONCAT('PC_', rc.stage_code)
         JOIN @st s ON s.code = CASE WHEN @target = 'PROD_SUPERVISOR' THEN 'PROCESS_CONTROL.PC_TEST' ELSE 'PROCESS_CONTROL.CLOSED' END
         WHERE rc.receipt_id = @r;
-    -- lab tests for lots that reached the lab
+    -- lab tests for lots that reached the lab (closed, with an in-spec demo result)
     IF @target IN ('QMR', 'RELEASED')
-        INSERT lab.t_lab_test (receipt_id, spec_id, test_origin, judgement, current_step_id, due_date, create_by)
-        SELECT @r, sc.spec_id, 'AUTO', 'PASS', s.step_id, DATEADD(day, 2, @recv), N'dev_qc_center'
+        INSERT lab.t_lab_test (receipt_id, spec_id, test_origin, result_value, result_text, judgement, current_step_id, due_date, create_by)
+        SELECT @r, sc.spec_id, 'AUTO',
+               CASE WHEN sc.prefix_limit IN ('<', '<=') THEN sc.limit_max / 2
+                    WHEN sc.prefix_limit IN ('>', '>=') THEN sc.limit_min + 1
+                    WHEN sc.prefix_limit = 'BETWEEN' THEN (sc.limit_min + sc.limit_max) / 2 END,
+               CASE WHEN ISNULL(sc.prefix_limit, 'NONE') IN ('NONE', 'TEXT', 'ND') THEN COALESCE(sc.auto_result_text, sc.limit_text, N'PASS') END,
+               'PASS', s.step_id, DATEADD(day, 2, @recv), N'dev_qc_center'
         FROM lab.t_lab_receipt rc
         JOIN lab.v_lab_spec_current sc ON sc.item_id = rc.item_id AND sc.stage_code = rc.stage_code
         JOIN @st s ON s.code = 'TEST_ANALYSIS.CLOSED'
